@@ -27,6 +27,7 @@ input:focus{border-color:var(--neon)}
 .qval{background:linear-gradient(180deg,#1e3a5f,#152a47);border:2px solid #3f8fe0;border-radius:12px;display:grid;place-items:center;font:24px 'Lilita One';color:#7ec9ff;cursor:pointer;min-height:56px;box-shadow:0 0 14px #2b6cb855;transition:.4s}
 .qval:hover{transform:scale(1.05)}
 .qval.used{background:#1c1033;border-color:#3a2066;color:#4a3a66;pointer-events:none}
+.qval.locked{opacity:.4;pointer-events:none}
 .players-row{display:flex;gap:12px;overflow-x:auto;padding:14px 4px}
 .pcard{min-width:170px;background:linear-gradient(135deg,#3a2066,#241242);border:2px solid var(--pur);border-radius:16px;padding:12px;box-shadow:0 0 20px #8d3fe044;text-align:center}
 .pcard.picker{border-color:var(--gold);box-shadow:0 0 24px #ffd23e66}
@@ -130,7 +131,6 @@ firebase.initializeApp({
  databaseURL:"https://quiz-10aab-default-rtdb.firebaseio.com"
 });
 const db=firebase.database();
-/* ===== ДИАГНОСТИКА: показывает состояние базы прямо на экране ===== */
 function dbStatus(msg,ok){
  const el=$('dbstatus');
  el.classList.remove('hidden','ok','bad');
@@ -142,7 +142,6 @@ dbStatus('⏳ Проверяю базу...',true);
 db.ref('rooms').limitToFirst(1).once('value')
  .then(()=>dbStatus('✓ БАЗА ПОДКЛЮЧЕНА — можно играть!',true))
  .catch(e=>dbStatus('✗ ОШИБКА БАЗЫ: '+(e.code||e.message)+' — проверь Rules в Firebase',false));
-/* ошибки любого клика теперь видны на экране */
 window.addEventListener('unhandledrejection',ev=>{
  const e=ev.reason||{};
  dbStatus('✗ ОШИБКА: '+(e.code||e.message||e),false);
@@ -190,6 +189,13 @@ function watch(code,host){
  });
 }
 function playerList(r){return Object.entries(r.players||{}).map(([id,p])=>({id,...p})).sort((a,b)=>b.score-a.score)}
+/* ФИКС: кто имеет право выбирать вопрос */
+function canPick(r){
+ if(IS_HOST)return true;              /* ведущий всегда может */
+ if(!r)return false;
+ if(r.picker===UID)return true;       /* назначенный выбирающий */
+ return false;                        /* остальные — нет, даже если никого не назначили */
+}
 function render(r){
  if(r.state==='lobby'){
   show('s-lobby');
@@ -207,13 +213,15 @@ function render(r){
  if(r.state==='question'){show('s-question');renderQuestion(r)}
 }
 function renderBoard(r){
- $('bd-picker').textContent=r.picker?('ВЫБИРАЕТ: '+(r.players[r.picker]?.name||'')):'';
+ $('bd-picker').textContent=r.picker?('ВЫБИРАЕТ: '+(r.players[r.picker]?.name||'')):(IS_HOST?'ВЫБИРАЕТ: ВЕДУЩИЙ':'ОЖИДАЙ: ВЕДУЩИЙ ВЫБИРАЕТ');
  $('bd-title').textContent=r.turnMode==='lowest'?'ВЫБИРАЕТ САМЫЙ БЕДНЫЙ ИГРОК':'ТАБЛО ВОПРОСОВ';
+ const my=canPick(r);
  const head='<div class="qrow" style="grid-template-columns:2fr repeat(5,1fr)"><div class="qcat" style="border:0;background:none"></div>'+VALS.map(v=>'<div class="qcat">'+v+'</div>').join('')+'</div>';
  const rows=CATS.map((c,ci)=>{
   const cells=VALS.map(v=>{
    const used=r.board&&r.board[ci]&&r.board[ci][String(v)];
-   return '<div class="qval'+(used?' used':'')+'" onclick="pick('+ci+','+v+')">'+(used?'—':v)+'</div>';
+   const cls=(used?' used':(my?'':' locked'));
+   return '<div class="qval'+cls+'" onclick="pick('+ci+','+v+')">'+(used?'—':v)+'</div>';
   }).join('');
   return '<div class="qrow" style="grid-template-columns:2fr repeat(5,1fr)"><div class="qcat">'+c.name+'</div>'+cells+'</div>';
  }).join('');
@@ -264,8 +272,8 @@ async function pick(ci,val){
  const ref=db.ref('rooms/'+ROOM);
  const r=curRoom;
  if(r.state!=='board'||(r.board&&r.board[ci]&&r.board[ci][String(val)]))return;
- if(r.picker&&r.picker!==UID&&!IS_HOST)return;
- if(!r.picker&&r.turnMode==='lowest'&&!IS_HOST)return;
+ /* ФИКС: серверная проверка права выбора */
+ if(!canPick(r)){toast('Сейчас выбирает не ты — жди!');return}
  const c=CATS[ci].q[val];
  try{
   await ref.update({state:'question',curQ:{ci,val,text:c.t,answer:c.a},['board/'+ci+'/'+val]:true,buzzed:'',open:false,lockUntil:Date.now()+7000,answerUntil:0,picker:''});
