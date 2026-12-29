@@ -21,7 +21,6 @@ button{font:inherit;font-weight:900;border:0;cursor:pointer;color:#fff;border-ra
 .wrap{max-width:1150px;margin:0 auto;padding:10px;position:relative;z-index:2}
 .card{background:#141a33ee;border:2px solid #2e3a6e;border-radius:18px;padding:14px;box-shadow:0 0 34px #3f5fff33,0 0 60px #ff5a6e22;position:relative;overflow:hidden}
 .card:before{content:'🎁';position:absolute;right:10px;bottom:6px;font-size:34px;opacity:.25;pointer-events:none}
-/* анимация появления экрана — как в А4 */
 .card.anim{animation:cardIn .45s ease-out}
 @keyframes cardIn{from{transform:scale(.88) translateY(18px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
 h1{font:clamp(24px,5vw,38px) 'Lilita One';margin:6px 0;color:var(--gold);text-shadow:0 0 20px #ffb03e88,0 2px 0 #7a2f00}
@@ -105,7 +104,7 @@ input:focus{border-color:var(--gold)}
   <input id="in-name" maxlength="14" placeholder="Твоё имя">
   <div style="margin-top:10px"><button class="btn-p big" style="width:100%" onclick="createRoom()">СОЗДАТЬ КОМНАТУ (ВЕДУЩИЙ)</button></div>
   <div style="display:flex;gap:8px;margin-top:8px">
-   <input id="in-code" placeholder="КОД" maxlength="5" class="mono" style="text-transform:uppercase;flex:1">
+   <input id="in-code" placeholder="4 цифры" maxlength="4" inputmode="numeric" class="mono" style="font-size:22px;text-align:center;letter-spacing:6px;flex:1">
    <button class="btn-g" onclick="joinRoom()">ВОЙТИ</button>
   </div>
   <div style="margin-top:8px"><button class="btn-dark" style="width:100%" onclick="joinTV()">📺 РЕЖИМ ПРОСМОТРА (ТЕЛЕВИЗОР)</button></div>
@@ -268,7 +267,6 @@ const CATS=[
   1000:{t:'Что станет больше, если перевернуть вверх ногами?',a:'Число 6',h:'Однозначное число, при перевороте — соседняя девятка'}}},
 ];
 const SCREENS=['s-home','s-lobby','s-board','s-auction','s-question','s-end'];
-/* анимация смены экрана: перезапускаем cardIn на видимой карточке */
 function show(id){
  SCREENS.forEach(s=>{
   const el=$(s);
@@ -281,9 +279,15 @@ function show(id){
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function myName(fallback){const n=$('in-name').value.trim()||fallback||'';if(n.length<2){toast('Введи имя (2+ символа)');return null}localStorage.setItem('nq_name',n);return n}
+function readCode(){
+ const c=$('in-code').value.trim().replace(/\D/g,'');
+ if(c.length!==4){toast('Код — ровно 4 цифры');return null}
+ return c;
+}
 async function createRoom(){
  const n=myName();if(!n)return;
- const code=Math.random().toString(36).slice(2,7).toUpperCase();
+ /* ФИКС: код из 4 цифр, 1000–9999 */
+ const code=String(Math.floor(1000+Math.random()*9000));
  try{
   await db.ref('rooms/'+code).set({code,hostId:UID,state:'lobby',turnMode:'host',picker:'',buzzed:'',open:false,lockUntil:0,answerUntil:0,openAt:0,hintShown:false,musicOn:false,round:1,board:{},curQ:null,bids:null,players:{[UID]:{name:n,score:0,host:true}}});
   watch(code);
@@ -291,7 +295,7 @@ async function createRoom(){
 }
 async function joinRoom(){
  const n=myName();if(!n)return;
- const code=$('in-code').value.trim().toUpperCase();
+ const code=readCode();if(!code)return;
  try{
   const snap=await db.ref('rooms/'+code).get().catch(()=>null);
   if(!snap||!snap.exists()){toast('Комната не найдена');return}
@@ -301,7 +305,7 @@ async function joinRoom(){
 }
 async function joinTV(){
  const n=myName('Экран');if(!n)return;
- const code=$('in-code').value.trim().toUpperCase();
+ const code=readCode();if(!code)return;
  try{
   const snap=await db.ref('rooms/'+code).get().catch(()=>null);
   if(!snap||!snap.exists()){toast('Комната не найдена');return}
@@ -316,7 +320,6 @@ function watch(code){
  UNSUB=db.ref('rooms/'+code).on('value',s=>{
   if(!s.exists()){toast('Комната закрыта');location.reload();return}
   curRoom=s.val();
-  /* ФИКС: роль определяем по hostId комнаты, а не по способу входа */
   IS_HOST=(curRoom.hostId===UID);
   IS_TV=!!((curRoom.players||{})[UID]&&curRoom.players[UID].tv);
   render(curRoom);
@@ -383,7 +386,6 @@ function pCard(p,r){
 function renderEnd(r){
  $('end-podium').innerHTML=realPlayers(r).map((p,i)=>'<div class="pcard" style="margin:8px auto;max-width:280px"><b>'+(i+1)+' место: '+esc(p.name)+'</b><div class="score'+(p.score<0?' neg':'')+'">'+p.score+'</div></div>').join('')||'<p>Игроков не было</p>';
 }
-/* ===== РУЧНЫЕ БАЛЛЫ ===== */
 async function adjScore(id,sign){
  const r=curRoom;if(!r)return;
  const raw=prompt('Сколько баллов '+(sign>0?'НАЧИСЛИТЬ':'СНЯТЬ')+' у '+(r.players[id]||{}).name+'?','100');
@@ -457,7 +459,6 @@ function renderQuestion(r){
  const isAuction=q.type==='auction';
  const isMel=q.type==='melody';
  const cat=CATS[q.ci]||{};
- /* ФИКС: подсказку читаем из списка тем — надёжнее для старых комнат */
  const realHint=(CATS[q.ci]&&CATS[q.ci].q[q.val]&&CATS[q.ci].q[q.val].h)||q.hint||'';
  const realSong=(CATS[q.ci]&&CATS[q.ci].q[q.val]&&CATS[q.ci].q[q.val].song)||q.song||'';
  $('qs-banner').textContent=(cat.ico||'❄')+' '+(cat.name||'')+' • '+q.val;
@@ -490,7 +491,6 @@ function renderQuestion(r){
  }else{
   $('qs-ans').classList.add('hidden');$('qs-host-ctrl').classList.add('hidden');
   if(!isAuction){
-   /* кнопка «ЗАНЯТЬ» — только у игроков на телефоне */
    const my=r.buzzed===UID;
    $('qs-player-ctrl').classList.remove('hidden');
    $('qs-player-ctrl').innerHTML='<button id="buzzer" onclick="pressBuzzer()" '+(r.buzzed||!r.open?'disabled':'')+'>ЗАНЯТЬ!</button>'+(my?'<p style="font-weight:900;color:#7dff9a">Ты первый! Отвечай вслух!</p>':'');
@@ -498,7 +498,6 @@ function renderQuestion(r){
    $('qs-player-ctrl').classList.add('hidden');
    $('qs-player-ctrl').innerHTML='';
   }
-  /* ТВ: статус без кнопки */
   if(IS_TV){
    if(r.buzzed){
     $('qs-free').classList.add('hidden');
@@ -559,10 +558,9 @@ async function pick(ci,val){
   }else{
    await ref.update({...base,state:'question',open:false,lockUntil:Date.now()+7000,answerUntil:0,openAt:0,hintShown:false,musicOn:false});
   }
-  toast((cat.ico||'')+' '+CATS[ci].name+' • '+val+' баллов — ВЫБРАНО!');
+  toast((CATS[ci].ico||'')+' '+CATS[ci].name+' • '+val+' баллов — ВЫБРАНО!');
  }catch(e){dbStatus('✗ ОШИБКА ВЫБОРА: '+(e.code||e.message),false)}
 }
-/* ФИКС: обработчик на месте — кнопка снова работает */
 function pressBuzzer(){
  if(!ROOM||!curRoom||IS_TV)return;
  const ref=db.ref('rooms/'+ROOM);
