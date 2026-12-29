@@ -45,13 +45,17 @@ input:focus{border-color:var(--neon)}
 .ans{background:#2a1650;border:2px dashed #8d3fe0;border-radius:12px;padding:10px 14px;font-weight:800;color:#ffd23e}
 .link-box{background:#2a1650;border:2px solid #4a2a8a;border-radius:12px;padding:10px;font-weight:800;word-break:break-all;font-size:13px}
 .qr{background:#fff;border-radius:14px;padding:10px;display:inline-block}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c1033f0;border:2px solid var(--pur);border-radius:12px;padding:10px 18px;font-weight:900;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c1033f0;border:2px solid var(--pur);border-radius:12px;padding:10px 18px;font-weight:900;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
+#dbstatus{position:sticky;top:0;z-index:98;padding:8px 14px;border-radius:0 0 12px 12px;font-weight:900;font-size:13px;text-align:center;margin-bottom:8px}
+#dbstatus.ok{background:#123a1f;color:#7dff9a;border-bottom:2px solid #2e9c46}
+#dbstatus.bad{background:#3a1220;color:#ff9aa8;border-bottom:2px solid #d43a55}
 .tag{display:inline-block;background:var(--gold);color:#4a2c05;border-radius:8px;padding:2px 10px;font:900 11px Nunito}
 .mono{font-family:monospace;font-weight:900}
 </style>
 </head>
 <body>
+<div id="dbstatus" class="hidden"></div>
 <div class="wrap">
 
 <div id="s-home" class="card center">
@@ -126,7 +130,24 @@ firebase.initializeApp({
  databaseURL:"https://quiz-10aab-default-rtdb.firebaseio.com"
 });
 const db=firebase.database();
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2400)}
+/* ===== ДИАГНОСТИКА: показывает состояние базы прямо на экране ===== */
+function dbStatus(msg,ok){
+ const el=$('dbstatus');
+ el.classList.remove('hidden','ok','bad');
+ el.classList.add(ok?'ok':'bad');
+ el.textContent=msg;
+ if(ok)setTimeout(()=>el.classList.add('hidden'),6000);
+}
+dbStatus('⏳ Проверяю базу...',true);
+db.ref('rooms').limitToFirst(1).once('value')
+ .then(()=>dbStatus('✓ БАЗА ПОДКЛЮЧЕНА — можно играть!',true))
+ .catch(e=>dbStatus('✗ ОШИБКА БАЗЫ: '+(e.code||e.message)+' — проверь Rules в Firebase',false));
+/* ошибки любого клика теперь видны на экране */
+window.addEventListener('unhandledrejection',ev=>{
+ const e=ev.reason||{};
+ dbStatus('✗ ОШИБКА: '+(e.code||e.message||e),false);
+});
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),3000)}
 let UID=localStorage.getItem('nq_uid');
 if(!UID){UID='u'+Math.random().toString(36).slice(2,10);localStorage.setItem('nq_uid',UID)}
 const VALS=[200,400,600,800,1000];
@@ -144,16 +165,20 @@ function myName(){const n=$('in-name').value.trim();if(n.length<2){toast('Вве
 async function createRoom(){
  const n=myName();if(!n)return;
  const code=Math.random().toString(36).slice(2,7).toUpperCase();
- await db.ref('rooms/'+code).set({code,hostId:UID,state:'lobby',turnMode:'host',picker:'',buzzed:'',open:false,lockUntil:0,answerUntil:0,board:{},curQ:null,players:{[UID]:{name:n,score:0,host:true}}});
- watch(code,true);
+ try{
+  await db.ref('rooms/'+code).set({code,hostId:UID,state:'lobby',turnMode:'host',picker:'',buzzed:'',open:false,lockUntil:0,answerUntil:0,board:{},curQ:null,players:{[UID]:{name:n,score:0,host:true}}});
+  watch(code,true);
+ }catch(e){dbStatus('✗ НЕ СМОГ СОЗДАТЬ КОМНАТУ: '+(e.code||e.message),false);toast('Ошибка: '+(e.code||e.message))}
 }
 async function joinRoom(){
  const n=myName();if(!n)return;
  const code=$('in-code').value.trim().toUpperCase();
- const snap=await db.ref('rooms/'+code).get().catch(()=>null);
- if(!snap||!snap.exists()){toast('Комната не найдена');return}
- await db.ref('rooms/'+code+'/players/'+UID).set({name:n,score:0,host:false});
- watch(code,false);
+ try{
+  const snap=await db.ref('rooms/'+code).get().catch(()=>null);
+  if(!snap||!snap.exists()){toast('Комната не найдена');return}
+  await db.ref('rooms/'+code+'/players/'+UID).set({name:n,score:0,host:false});
+  watch(code,false);
+ }catch(e){dbStatus('✗ НЕ СМОГ ВОЙТИ: '+(e.code||e.message),false);toast('Ошибка: '+(e.code||e.message))}
 }
 let ROOM=null,UNSUB=null,IS_HOST=false,curRoom=null,tick=null;
 function watch(code,host){
@@ -242,7 +267,9 @@ async function pick(ci,val){
  if(r.picker&&r.picker!==UID&&!IS_HOST)return;
  if(!r.picker&&r.turnMode==='lowest'&&!IS_HOST)return;
  const c=CATS[ci].q[val];
- await ref.update({state:'question',curQ:{ci,val,text:c.t,answer:c.a},['board/'+ci+'/'+val]:true,buzzed:'',open:false,lockUntil:Date.now()+7000,answerUntil:0,picker:''});
+ try{
+  await ref.update({state:'question',curQ:{ci,val,text:c.t,answer:c.a},['board/'+ci+'/'+val]:true,buzzed:'',open:false,lockUntil:Date.now()+7000,answerUntil:0,picker:''});
+ }catch(e){dbStatus('✗ ОШИБКА ВЫБОРА: '+(e.code||e.message),false)}
 }
 $('buzzer').onclick=()=>{
  if(!ROOM||!curRoom)return;
@@ -251,6 +278,7 @@ $('buzzer').onclick=()=>{
   if(curRoom.state!=='question'||!curRoom.open||cur)return;
   return UID;
  },(err,committed)=>{
+  if(err)dbStatus('✗ ОШИБКА КНОПКИ: '+err.code,false);
   if(committed){
    ref.update({answerUntil:Date.now()+15000});
    toast('Ты первый! Отвечай вслух!');
