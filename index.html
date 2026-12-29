@@ -51,6 +51,8 @@ input:focus{border-color:var(--gold)}
 .pcard .score{font:24px 'Lilita One';color:var(--gold)}
 .pcard .score.neg{color:#ff8a9a}
 .pcard small{color:#b8c0e8;font-size:10px;font-weight:800}
+.adjrow{display:flex;gap:4px;justify-content:center;margin-top:6px}
+.adjrow button{padding:5px 10px;font-size:13px;border-radius:8px}
 #buzzer{width:min(78vw,300px);aspect-ratio:1;border-radius:50%;font:30px 'Lilita One';background:radial-gradient(circle at 40% 30%,#ff9a6b,#e0361e 60%,#8a1408);border:6px solid #5a0e04;box-shadow:0 8px 0 #5a0e04,0 0 50px #e0361e66;transition:.1s}
 #buzzer:active{transform:scale(.95)}
 #buzzer:disabled{filter:grayscale(1);opacity:.55;box-shadow:none}
@@ -354,10 +356,26 @@ function renderBoard(r){
 }
 function pCard(p,r){
  const cls=(p.id===r.picker?' picker':'')+(p.id===r.buzzed?' buzz':'');
- return '<div class="pcard'+cls+'"><small>'+(p.id===r.picker?'ВЫБИРАЕТ':p.id===r.buzzed?'ОТВЕЧАЕТ':'')+'</small><b>'+esc(p.name)+'</b><div class="score'+(p.score<0?' neg':'')+'">'+p.score+'</div></div>';
+ /* ручное управление баллами — только для ведущего */
+ const adj=(IS_HOST&&!IS_TV)
+  ?'<div class="adjrow"><button class="btn-g" onclick="adjScore(\''+p.id+'\',1)">+ балл</button><button class="btn-r" onclick="adjScore(\''+p.id+'\',-1)">− балл</button></div>'
+  :'';
+ return '<div class="pcard'+cls+'"><small>'+(p.id===r.picker?'ВЫБИРАЕТ':p.id===r.buzzed?'ОТВЕЧАЕТ':'')+'</small><b>'+esc(p.name)+'</b><div class="score'+(p.score<0?' neg':'')+'">'+p.score+'</div></div>'+adj;
 }
 function renderEnd(r){
  $('end-podium').innerHTML=realPlayers(r).map((p,i)=>'<div class="pcard" style="margin:8px auto;max-width:280px"><b>'+(i+1)+' место: '+esc(p.name)+'</b><div class="score'+(p.score<0?' neg':'')+'">'+p.score+'</div></div>').join('')||'<p>Игроков не было</p>';
+}
+/* ===== РУЧНЫЕ БАЛЛЫ ===== */
+async function adjScore(id,sign){
+ const r=curRoom;if(!r)return;
+ const raw=prompt('Сколько баллов '+(sign>0?'НАЧИСЛИТЬ':'СНЯТЬ')+' у '+(r.players[id]||{}).name+'?',sign>0?'100':'100');
+ if(raw===null)return;
+ const v=parseInt(raw,10);
+ if(!v||v<=0){toast('Введи число больше 0');return}
+ try{
+  await db.ref('rooms/'+ROOM+'/players/'+id+'/score').transaction(x=>(x||0)+sign*v);
+  toast((sign>0?'+':'−')+v+' → '+(r.players[id]||{}).name);
+ }catch(e){dbStatus('✗ ОШИБКА БАЛЛОВ: '+(e.code||e.message),false)}
 }
 /* ===== АУКЦИОН ===== */
 function renderAuction(r){
@@ -449,7 +467,6 @@ function renderQuestion(r){
  }else{
   $('qs-ans').classList.add('hidden');$('qs-host-ctrl').classList.add('hidden');
   if(!isAuction){
-   /* ФИКС: кнопку теперь видят игроки И телевизор */
    $('qs-player-ctrl').classList.remove('hidden');
    const my=r.buzzed===UID;
    const btn=isMel&&IS_TV
@@ -518,7 +535,7 @@ function pressBuzzer(){
   if(err)dbStatus('✗ ОШИБКА КНОПКИ: '+err.code,false);
   if(committed){
    ref.update({answerUntil:Date.now()+20000});
-   toast('Первый — '+UID+'! Отвечай вслух — 20 секунд!');
+   toast('Первый! Отвечай вслух — 20 секунд!');
   }
  });
 }
