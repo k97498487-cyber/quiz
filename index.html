@@ -8,41 +8,43 @@
 :root{--pur:#8d3fe0;--neon:#c77dff;--gold:#ffd23e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:radial-gradient(circle at 20% 10%,#3a1466,#150a26 70%);color:#fff;font-family:Nunito,system-ui,sans-serif;min-height:100vh}
-button{font:inherit;font-weight:900;border:0;cursor:pointer;color:#fff;border-radius:12px;padding:12px 18px}
+button{font:inherit;font-weight:900;border:0;cursor:pointer;color:#fff;border-radius:12px;padding:12px 16px}
 .hidden{display:none!important}
-.wrap{max-width:1150px;margin:0 auto;padding:14px}
-.card{background:#1c1033ee;border:2px solid #3a2066;border-radius:18px;padding:18px;box-shadow:0 0 30px #8d3fe033}
-h1{font:34px 'Lilita One';margin:6px 0;color:var(--neon);text-shadow:0 0 18px #8d3fe0}
-input{font:inherit;font-weight:800;background:#2a1650;border:2px solid #4a2a8a;border-radius:12px;padding:12px;color:#fff;outline:none;width:100%}
+.wrap{max-width:1150px;margin:0 auto;padding:10px}
+.card{background:#1c1033ee;border:2px solid #3a2066;border-radius:18px;padding:14px;box-shadow:0 0 30px #8d3fe033}
+h1{font:clamp(24px,5vw,34px) 'Lilita One';margin:6px 0;color:var(--neon);text-shadow:0 0 18px #8d3fe0}
+input{font:16px Nunito;font-weight:800;background:#2a1650;border:2px solid #4a2a8a;border-radius:12px;padding:12px;color:#fff;outline:none;width:100%}
 input:focus{border-color:var(--neon)}
 .btn-p{background:linear-gradient(180deg,#b06fff,#7439dc);box-shadow:0 4px 0 #3a1470}
 .btn-g{background:linear-gradient(180deg,#ffe98a,#ffc23e);color:#4a2c05;box-shadow:0 4px 0 #8a5a10}
 .btn-r{background:linear-gradient(180deg,#ff7b8e,#d43a55);box-shadow:0 4px 0 #8a1e35}
 .btn-dark{background:#2a1650;border:2px solid #4a2a8a}
-.big{font-size:20px;padding:16px 26px}
+.big{font-size:20px;padding:16px 24px}
 .center{text-align:center}
-.qtable{display:grid;gap:8px}
-.qrow{display:grid;gap:8px;align-items:stretch}
-.qcat{background:linear-gradient(180deg,#2a1650,#1c1033);border:2px solid #4a2a8a;border-radius:12px;display:grid;place-items:center;font:15px 'Lilita One';padding:8px;text-align:center}
-.qval{background:linear-gradient(180deg,#1e3a5f,#152a47);border:2px solid #3f8fe0;border-radius:12px;display:grid;place-items:center;font:24px 'Lilita One';color:#7ec9ff;cursor:pointer;min-height:56px;box-shadow:0 0 14px #2b6cb855;transition:.4s}
+.bscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.qtable{display:grid;gap:6px;min-width:520px}
+.qrow{display:grid;gap:6px;align-items:stretch;grid-template-columns:minmax(72px,1.4fr) repeat(5,1fr)}
+.qcat{background:linear-gradient(180deg,#2a1650,#1c1033);border:2px solid #4a2a8a;border-radius:10px;display:grid;place-items:center;font:clamp(10px,1.6vw,15px) 'Lilita One';padding:6px 3px;text-align:center}
+.qval{background:linear-gradient(180deg,#1e3a5f,#152a47);border:2px solid #3f8fe0;border-radius:10px;display:grid;place-items:center;font:clamp(16px,3vw,24px) 'Lilita One';color:#7ec9ff;cursor:pointer;min-height:48px;box-shadow:0 0 14px #2b6cb855;transition:.3s}
 .qval:hover{transform:scale(1.05)}
 .qval.used{background:#1c1033;border-color:#3a2066;color:#4a3a66;pointer-events:none}
 .qval.locked{opacity:.4;pointer-events:none}
-.players-row{display:flex;gap:12px;overflow-x:auto;padding:14px 4px}
-.pcard{min-width:170px;background:linear-gradient(135deg,#3a2066,#241242);border:2px solid var(--pur);border-radius:16px;padding:12px;box-shadow:0 0 20px #8d3fe044;text-align:center}
+.qval.auc{border-color:#ffb03e;background:linear-gradient(180deg,#5f3a1e,#472a15);color:#ffd28a;box-shadow:0 0 14px #b8652b55}
+.players-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:12px 2px}
+.pcard{flex:1 1 130px;max-width:200px;min-width:120px;background:linear-gradient(135deg,#3a2066,#241242);border:2px solid var(--pur);border-radius:14px;padding:10px;box-shadow:0 0 20px #8d3fe044;text-align:center}
 .pcard.picker{border-color:var(--gold);box-shadow:0 0 24px #ffd23e66}
 .pcard.buzz{border-color:#5ecb63;box-shadow:0 0 24px #5ecb6688;animation:pulse .5s infinite alternate}
 @keyframes pulse{to{transform:scale(1.04)}}
-.pcard b{font:17px 'Lilita One';display:block}
-.pcard .score{font:26px 'Lilita One';color:var(--gold)}
+.pcard b{font:16px 'Lilita One';display:block}
+.pcard .score{font:24px 'Lilita One';color:var(--gold)}
 .pcard .score.neg{color:#ff7b8e}
 .pcard small{color:#c9bce0;font-size:10px;font-weight:800}
 #buzzer{width:min(78vw,300px);aspect-ratio:1;border-radius:50%;font:30px 'Lilita One';background:radial-gradient(circle at 40% 30%,#ff9a6b,#e0361e 60%,#8a1408);border:6px solid #5a0e04;box-shadow:0 8px 0 #5a0e04,0 0 50px #e0361e66;transition:.1s}
 #buzzer:active{transform:scale(.95)}
 #buzzer:disabled{filter:grayscale(1);opacity:.55;box-shadow:none}
 #buzzer.pressed{background:radial-gradient(circle at 40% 30%,#a2ff8a,#2e9c46 60%,#1d6b2e);border-color:#1d6b2e;box-shadow:0 0 60px #5ecb66}
-.timer-big{font:56px 'Lilita One';color:var(--gold);text-shadow:0 0 24px #ffd23e88}
-.qbig{font:clamp(20px,3.4vw,30px) 'Lilita One';line-height:1.3;margin:10px 0}
+.timer-big{font:clamp(40px,9vw,56px) 'Lilita One';color:var(--gold);text-shadow:0 0 24px #ffd23e88}
+.qbig{font:clamp(18px,4vw,30px) 'Lilita One';line-height:1.3;margin:10px 0}
 .ans{background:#2a1650;border:2px dashed #8d3fe0;border-radius:12px;padding:10px 14px;font-weight:800;color:#ffd23e}
 .link-box{background:#2a1650;border:2px solid #4a2a8a;border-radius:12px;padding:10px;font-weight:800;word-break:break-all;font-size:13px}
 .qr{background:#fff;border-radius:14px;padding:10px;display:inline-block}
@@ -52,7 +54,13 @@ input:focus{border-color:var(--neon)}
 #dbstatus.ok{background:#123a1f;color:#7dff9a;border-bottom:2px solid #2e9c46}
 #dbstatus.bad{background:#3a1220;color:#ff9aa8;border-bottom:2px solid #d43a55}
 .tag{display:inline-block;background:var(--gold);color:#4a2c05;border-radius:8px;padding:2px 10px;font:900 11px Nunito}
-.mono{font-family:monospace;font-weight:900}
+.bidrow{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.bidbtn{background:#2a1650;border:2px solid #4a2a8a;font:20px 'Lilita One';padding:14px;min-width:56px}
+.bidbtn:active{background:#3a2066}
+.bidlist{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.bidchip{background:#2a1650;border:2px solid #4a2a8a;border-radius:12px;padding:8px 14px;font-weight:900}
+.bidchip.top{border-color:var(--gold);color:var(--gold);box-shadow:0 0 16px #ffd23e44}
+.bidchip.done:after{content:' ✓';color:#5ecb63}
 </style>
 </head>
 <body>
@@ -85,15 +93,35 @@ input:focus{border-color:var(--neon)}
 </div>
 
 <div id="s-board" class="card hidden">
- <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-  <h1 style="font-size:24px" id="bd-title">ТАБЛО ВОПРОСОВ</h1><span class="tag" id="bd-picker"></span>
+ <div class="center" style="margin-bottom:6px"><span class="tag" id="bd-picker"></span></div>
+ <div id="bd-host-view">
+  <div class="bscroll"><div id="bd-table" class="qtable"></div></div>
  </div>
- <div id="bd-table" class="qtable"></div>
+ <div id="bd-guest-view" class="center hidden">
+  <div id="bd-guest-msg" style="font:clamp(18px,4.5vw,26px) 'Lilita One';color:#c77dff;padding:10px 0"></div>
+ </div>
  <div id="bd-players" class="players-row"></div>
- <div id="bd-host-ctrl" class="hidden center" style="margin-top:8px">
+ <div id="bd-host-ctrl" class="hidden center" style="margin-top:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
   <button class="btn-dark" onclick="setTurnMode('host')">ВЫБИРАЕТ ВЕДУЩИЙ</button>
   <button class="btn-dark" onclick="setTurnMode('lowest')">ВЫБИРАЕТ САМЫЙ БЕДНЫЙ</button>
   <button class="btn-p" onclick="manualPick()">НАЗНАЧИТЬ ВЫБИРАЮЩЕГО</button>
+ </div>
+</div>
+
+<div id="s-auction" class="card center hidden">
+ <div class="tag" id="au-tag"></div>
+ <div class="qbig" id="au-text"></div>
+ <p id="au-hint" style="font-weight:800;color:#c9bce0"></p>
+ <div class="bidlist" id="au-bids"></div>
+ <div id="au-player-ctrl" class="hidden" style="margin-top:8px">
+  <div class="bidrow">
+   <input id="au-input" type="number" min="1" max="99" inputmode="numeric" placeholder="Сколько назовёшь?" style="width:150px;text-align:center">
+   <button class="btn-p" onclick="placeBid()">ПОСТАВИТЬ</button>
+  </div>
+  <div style="margin-top:8px"><button class="btn-g big" id="au-done">ВСЁ, БОЛЬШЕ НЕ ДАМ</button></div>
+ </div>
+ <div id="au-host-ctrl" class="hidden" style="margin-top:10px">
+  <button class="btn-g big" id="au-start" onclick="startAuction()">СТАРТ АУКЦИОНА (60 СЕК)</button>
  </div>
 </div>
 
@@ -152,12 +180,12 @@ if(!UID){UID='u'+Math.random().toString(36).slice(2,10);localStorage.setItem('nq
 const VALS=[200,400,600,800,1000];
 const CATS=[
  {name:'ШКОЛЬНЫЕ ЗНАНИЯ',q:{200:{t:'Сколько минут в одном часе?',a:'60'},400:{t:'Самая большая планета Солнечной системы?',a:'Юпитер'},600:{t:'Столица Австралии?',a:'Канберра'},800:{t:'Кто написал «Мёртвые души»?',a:'Николай Гоголь'},1000:{t:'Квадратный корень из 144?',a:'12'}}},
- {name:'ФИЛЬМЫ И МУЗЫКА',q:{200:{t:'Жёлтый губчатый герой мультфильма?',a:'Спанч Боб'},400:{t:'Какой фильм про Титаник вышел в 1997?',a:'Титаник'},600:{t:'Кто поёт «Владимирский централ»?',a:'Михаил Круг'},800:{t:'Группа Фредди Меркьюри?',a:'Queen'},1000:{t:'Кто исполняет «Миллион алых роз»?',a:'Алла Пугачёва'}}},
+ {name:'АУКЦИОН',auction:true,q:{200:{t:'Назови как можно больше городов России за 1 минуту!'},400:{t:'Назови как можно больше стран за 1 минуту!'},600:{t:'Назови как можно больше известных футболистов за 1 минуту!'},800:{t:'Назови как можно больше пород собак за 1 минуту!'},1000:{t:'Назови как можно больше столиц государств за 1 минуту!'}}},
  {name:'ИНТЕРНЕТ',q:{200:{t:'Поисковик от Яндекса — как называется?',a:'Яндекс Поиск'},400:{t:'Что значит «лол»?',a:'Смех (laughing out loud)'},600:{t:'Основатель Facebook?',a:'Марк Цукерберг'},800:{t:'Как расшифровывается URL?',a:'Uniform Resource Locator'},1000:{t:'Год появления YouTube?',a:'2005'}}},
  {name:'ЖИВОТНЫЕ',q:{200:{t:'Самое быстрое наземное животное?',a:'Гепард'},400:{t:'Сколько сердец у осьминога?',a:'3'},600:{t:'Какое животное спит стоя?',a:'Лошадь'},800:{t:'Самое большое животное на Земле?',a:'Синий кит'},1000:{t:'Сколько ног у паука?',a:'8'}}},
  {name:'ЗАГАДКИ',q:{200:{t:'Что можно увидеть с закрытыми глазами?',a:'Сон'},400:{t:'Чем больше берёшь, тем больше становится. Что это?',a:'Яма'},600:{t:'Принадлежит тебе, а другие пользуются чаще?',a:'Твоё имя'},800:{t:'У кого шапка без головы?',a:'У гриба'},1000:{t:'Что станет больше, если перевернуть вверх ногами?',a:'Число 6'}}},
 ];
-const SCREENS=['s-home','s-lobby','s-board','s-question','s-end'];
+const SCREENS=['s-home','s-lobby','s-board','s-auction','s-question','s-end'];
 function show(id){SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id))}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function myName(){const n=$('in-name').value.trim();if(n.length<2){toast('Введи имя (2+ символа)');return null}localStorage.setItem('nq_name',n);return n}
@@ -165,7 +193,7 @@ async function createRoom(){
  const n=myName();if(!n)return;
  const code=Math.random().toString(36).slice(2,7).toUpperCase();
  try{
-  await db.ref('rooms/'+code).set({code,hostId:UID,state:'lobby',turnMode:'host',picker:'',buzzed:'',open:false,lockUntil:0,answerUntil:0,board:{},curQ:null,players:{[UID]:{name:n,score:0,host:true}}});
+  await db.ref('rooms/'+code).set({code,hostId:UID,state:'lobby',turnMode:'host',picker:'',buzzed:'',open:false,lockUntil:0,answerUntil:0,board:{},curQ:null,bids:null,players:{[UID]:{name:n,score:0,host:true}}});
   watch(code,true);
  }catch(e){dbStatus('✗ НЕ СМОГ СОЗДАТЬ КОМНАТУ: '+(e.code||e.message),false);toast('Ошибка: '+(e.code||e.message))}
 }
@@ -189,12 +217,11 @@ function watch(code,host){
  });
 }
 function playerList(r){return Object.entries(r.players||{}).map(([id,p])=>({id,...p})).sort((a,b)=>b.score-a.score)}
-/* ФИКС: кто имеет право выбирать вопрос */
 function canPick(r){
- if(IS_HOST)return true;              /* ведущий всегда может */
+ if(IS_HOST)return true;
  if(!r)return false;
- if(r.picker===UID)return true;       /* назначенный выбирающий */
- return false;                        /* остальные — нет, даже если никого не назначили */
+ if(r.picker===UID)return true;
+ return false;
 }
 function render(r){
  if(r.state==='lobby'){
@@ -209,23 +236,26 @@ function render(r){
   return;
  }
  if(r.state==='end'){show('s-end');renderEnd(r);return}
+ if(r.state==='auction'){show('s-auction');renderAuction(r);return}
  if(r.state==='board'){show('s-board');renderBoard(r);return}
  if(r.state==='question'){show('s-question');renderQuestion(r)}
 }
 function renderBoard(r){
- $('bd-picker').textContent=r.picker?('ВЫБИРАЕТ: '+(r.players[r.picker]?.name||'')):(IS_HOST?'ВЫБИРАЕТ: ВЕДУЩИЙ':'ОЖИДАЙ: ВЕДУЩИЙ ВЫБИРАЕТ');
- $('bd-title').textContent=r.turnMode==='lowest'?'ВЫБИРАЕТ САМЫЙ БЕДНЫЙ ИГРОК':'ТАБЛО ВОПРОСОВ';
+ const pickName=r.picker?(r.players[r.picker]?.name||''):'ВЕДУЩИЙ';
+ $('bd-picker').textContent=IS_HOST?'ВЫБИРАЕТ: '+pickName:'ОЖИДАЙ: ВЫБИРАЕТ '+pickName;
+ $('bd-host-view').classList.toggle('hidden',!IS_HOST);
+ $('bd-guest-view').classList.toggle('hidden',IS_HOST);
+ $('bd-guest-msg').textContent='Выбирает вопрос: '+pickName+'. Ждём!';
  const my=canPick(r);
- const head='<div class="qrow" style="grid-template-columns:2fr repeat(5,1fr)"><div class="qcat" style="border:0;background:none"></div>'+VALS.map(v=>'<div class="qcat">'+v+'</div>').join('')+'</div>';
  const rows=CATS.map((c,ci)=>{
   const cells=VALS.map(v=>{
    const used=r.board&&r.board[ci]&&r.board[ci][String(v)];
-   const cls=(used?' used':(my?'':' locked'));
+   const cls=(used?' used':(c.auction?' auc ':''))+(my?'':' locked');
    return '<div class="qval'+cls+'" onclick="pick('+ci+','+v+')">'+(used?'—':v)+'</div>';
   }).join('');
-  return '<div class="qrow" style="grid-template-columns:2fr repeat(5,1fr)"><div class="qcat">'+c.name+'</div>'+cells+'</div>';
+  return '<div class="qrow"><div class="qcat">'+(c.auction?'🔨<br>'+c.name:c.name)+'</div>'+cells+'</div>';
  }).join('');
- $('bd-table').innerHTML=head+rows;
+ $('bd-table').innerHTML='<div class="qrow"><div class="qcat" style="border:0;background:none"></div>'+VALS.map(v=>'<div class="qcat">'+v+'</div>').join('')+'</div>'+rows;
  $('bd-players').innerHTML=playerList(r).map(p=>pCard(p,r)).join('');
  $('bd-host-ctrl').classList.toggle('hidden',!IS_HOST);
 }
@@ -236,34 +266,100 @@ function pCard(p,r){
 function renderEnd(r){
  $('end-podium').innerHTML=playerList(r).filter(p=>!p.host).map((p,i)=>'<div class="pcard" style="margin:8px auto;max-width:280px"><b>'+(i+1)+' место: '+esc(p.name)+'</b><div class="score'+(p.score<0?' neg':'')+'">'+p.score+'</div></div>').join('')||'<p>Игроков не было</p>';
 }
+/* ===== АУКЦИОН ===== */
+function renderAuction(r){
+ const q=r.curQ;
+ $('au-tag').textContent=CATS[q.ci].name+' • РОЗЫГРЫШ НА '+q.val+' БАЛЛОВ';
+ $('au-text').textContent=q.text;
+ const bids=r.bids||{};
+ const entries=Object.entries(bids).map(([id,b])=>({id,...b}));
+ const ps=playerList(r).filter(p=>!p.host);
+ const allDone=ps.length>0&&ps.every(p=>bids[p.id]&&bids[p.id].done);
+ const sorted=[...entries].sort((a,b)=>b.v-a.v||(a.t||0)-(b.t||0));
+ const top=sorted[0];
+ $('au-bids').innerHTML=sorted.map(b=>{
+  const nm=(r.players[b.id]||{}).name||'?';
+  return '<div class="bidchip'+(top&&b.id===top.id?' top':'')+(!b.done?' nodone':'')+'">'+esc(nm)+': <span style="font:20px \'Lilita One\'">'+b.v+'</span></div>';
+ }).join('')||'<p style="color:#9a8cc0">Ставок пока нет</p>';
+ if(IS_HOST){
+  $('au-player-ctrl').classList.add('hidden');
+  $('au-host-ctrl').classList.remove('hidden');
+  $('au-start').disabled=!allDone;
+  $('au-hint').textContent=allDone?'Все сделали ставки — стартуй! (Побеждает самая большая ставка)':'Объясни тему вслух. Жди, пока все игроки сделают ставки ('+Object.values(bids).filter(b=>b.done).length+' из '+ps.length+' готовы)';
+ }else{
+  $('au-host-ctrl').classList.add('hidden');
+  $('au-player-ctrl').classList.remove('hidden');
+  const my=bids[UID];
+  $('au-done').textContent=my&&my.done?'✓ ТЫ ГОТОВ (ждём остальных)':'ВСЁ, БОЛЬШЕ НЕ ДАМ';
+  $('au-done').disabled=my&&my.done;
+  $('au-hint').textContent='Обещай вслух, сколько назовёшь за минуту. Самая большая ставка играет!';
+ }
+}
+async function placeBid(){
+ const v=parseInt($('au-input').value,10);
+ if(!v||v<1){toast('Введи число больше 0');return}
+ try{
+  await db.ref('rooms/'+ROOM+'/bids/'+UID).set({v,done:false,t:Date.now()});
+  $('au-input').value='';
+  toast('Ставка: '+v);
+ }catch(e){dbStatus('✗ ОШИБКА СТАВКИ: '+(e.code||e.message),false)}
+}
+async function bidDone(){
+ try{
+  await db.ref('rooms/'+ROOM+'/bids/'+UID+'/done').set(true);
+ }catch(e){dbStatus('✗ ОШИБКА: '+(e.code||e.message),false)}
+}
+$('au-done').onclick=bidDone;
+async function startAuction(){
+ const r=curRoom;if(!r)return;
+ const bids=r.bids||{};
+ const entries=Object.entries(bids).map(([id,b])=>({id,...b}));
+ const ps=playerList(r).filter(p=>!p.host);
+ if(!ps.every(p=>bids[p.id]&&bids[p.id].done)){toast('Не все сделали ставки');return}
+ const sorted=[...entries].sort((a,b)=>b.v-a.v||(a.t||0)-(b.t||0));
+ const win=sorted[0];
+ await db.ref('rooms/'+ROOM).update({state:'question',buzzed:win.id,open:true,answerUntil:Date.now()+60000,bids:null});
+ toast('Играет '+((r.players[win.id]||{}).name||'?')+'!');
+}
+/* ===== ОБЫЧНЫЕ ВОПРОСЫ ===== */
 function renderQuestion(r){
  const q=r.curQ;
+ const isAuction=q.type==='auction';
  $('qs-tag').textContent=CATS[q.ci].name+' • '+q.val+' БАЛЛОВ';
  $('qs-text').textContent=q.text;
  if(IS_HOST){
-  $('qs-ans').classList.remove('hidden');$('qs-ans').textContent='Ответ: '+q.answer;
+  $('qs-ans').classList.remove('hidden');
+  $('qs-ans').textContent=isAuction?'Следи за минутой! Успел назвать — ВЕРНО, не успел — НЕВЕРНО':'Ответ: '+q.answer;
   $('qs-host-ctrl').classList.remove('hidden');
   $('qs-player-ctrl').classList.add('hidden');
  }else{
   $('qs-ans').classList.add('hidden');$('qs-host-ctrl').classList.add('hidden');
-  $('qs-player-ctrl').classList.remove('hidden');
-  $('buzzer').disabled=!!r.buzzed||!r.open;
-  $('buzzer').classList.toggle('pressed',r.buzzed===UID);
+  if(!isAuction){
+   $('qs-player-ctrl').classList.remove('hidden');
+   $('buzzer').disabled=!!r.buzzed||!r.open;
+   $('buzzer').classList.toggle('pressed',r.buzzed===UID);
+  }else{
+   $('qs-player-ctrl').classList.add('hidden');
+  }
  }
  clearInterval(tick);
  tick=setInterval(()=>{
-  if(!r.open){
+  if(isAuction||r.open){
+   const left=Math.max(0,Math.ceil(((r.answerUntil||0)-Date.now())/1000));
+   $('qs-timer').textContent=isAuction?left:(r.buzzed?left:'!');
+   const who=(curRoom&&curRoom.players&&curRoom.players[r.buzzed]?.name)||'';
+   if(isAuction){
+    $('qs-status').textContent=IS_HOST?(left>0?'Отвечает '+who+'. Успел? ':'ВРЕМЯ ВЫШЛО! Оцени: ВЕРНО или НЕВЕРНО'):(r.buzzed===UID?'Называй вслух! Осталось '+left+' сек':'Отвечает '+who+'... осталось '+left+' сек');
+   }else if(!r.buzzed){
+    $('qs-timer').textContent='!';
+    $('qs-status').textContent=IS_HOST?'Никто не нажал — ПРОПУСТИТЬ':'Жми ЗАНЯТЬ, если знаешь!';
+   }else{
+    $('qs-status').textContent=IS_HOST?'Отвечает '+who+'. Слушай и решай!':(r.buzzed===UID?'Отвечай вслух ведущему! Осталось '+left+' сек':who+' отвечает...');
+   }
+  }else{
    const left=Math.max(0,Math.ceil(((r.lockUntil||0)-Date.now())/1000));
    $('qs-timer').textContent=left;
    $('qs-status').textContent=IS_HOST?'Читай вопрос вслух! Кнопки заблокированы: '+left+' сек':'Читай вопрос! Кнопка откроется через '+left+' сек';
-  }else if(r.buzzed){
-   const left=Math.max(0,Math.ceil(((r.answerUntil||0)-Date.now())/1000));
-   $('qs-timer').textContent=left;
-   const who=(curRoom&&curRoom.players&&curRoom.players[r.buzzed]?.name)||'';
-   $('qs-status').textContent=IS_HOST?'Отвечает '+who+'. Слушай и решай!':(r.buzzed===UID?'Отвечай вслух ведущему! Осталось '+left+' сек':who+' отвечает...');
-  }else{
-   $('qs-timer').textContent='!';
-   $('qs-status').textContent=IS_HOST?'Никто не нажал — ПРОПУСТИТЬ':'Жми ЗАНЯТЬ, если знаешь!';
   }
  },250);
 }
@@ -272,18 +368,22 @@ async function pick(ci,val){
  const ref=db.ref('rooms/'+ROOM);
  const r=curRoom;
  if(r.state!=='board'||(r.board&&r.board[ci]&&r.board[ci][String(val)]))return;
- /* ФИКС: серверная проверка права выбора */
  if(!canPick(r)){toast('Сейчас выбирает не ты — жди!');return}
  const c=CATS[ci].q[val];
+ const base={curQ:{ci,val,text:c.t,answer:c.a||'',type:c.auction?'auction':'normal'},['board/'+ci+'/'+val]:true,picker:''};
  try{
-  await ref.update({state:'question',curQ:{ci,val,text:c.t,answer:c.a},['board/'+ci+'/'+val]:true,buzzed:'',open:false,lockUntil:Date.now()+7000,answerUntil:0,picker:''});
+  if(c.auction){
+   await ref.update({...base,state:'auction',bids:null,buzzed:'',open:false,lockUntil:0,answerUntil:0});
+  }else{
+   await ref.update({...base,state:'question',buzzed:'',open:false,lockUntil:Date.now()+7000,answerUntil:0});
+  }
  }catch(e){dbStatus('✗ ОШИБКА ВЫБОРА: '+(e.code||e.message),false)}
 }
 $('buzzer').onclick=()=>{
  if(!ROOM||!curRoom)return;
  const ref=db.ref('rooms/'+ROOM);
  ref.child('buzzed').transaction(cur=>{
-  if(curRoom.state!=='question'||!curRoom.open||cur)return;
+  if(!curRoom||curRoom.state!=='question'||curRoom.curQ&&curRoom.curQ.type==='auction'||!curRoom.open||cur)return;
   return UID;
  },(err,committed)=>{
   if(err)dbStatus('✗ ОШИБКА КНОПКИ: '+err.code,false);
@@ -293,6 +393,7 @@ $('buzzer').onclick=()=>{
   }
  });
 };
+/* СУДЕЙСТВО: верно = +баллы, неверно = −баллы (работает и в аукционе, и в обычных вопросах) */
 async function judge(ok){
  if(!ROOM||!curRoom)return;
  const r=curRoom;
@@ -300,11 +401,11 @@ async function judge(ok){
  const who=r.buzzed,val=r.curQ.val;
  const sref=db.ref('rooms/'+ROOM+'/players/'+who+'/score');
  await sref.transaction(v=>(v||0)+(ok?val:-val));
- await db.ref('rooms/'+ROOM).update({state:'board',curQ:null,buzzed:'',open:false,picker:''});
+ await db.ref('rooms/'+ROOM).update({state:'board',curQ:null,buzzed:'',open:false,picker:'',bids:null});
 }
 async function judgeSkip(){
  if(!ROOM)return;
- await db.ref('rooms/'+ROOM).update({state:'board',curQ:null,buzzed:'',open:false,picker:''});
+ await db.ref('rooms/'+ROOM).update({state:'board',curQ:null,buzzed:'',open:false,picker:'',bids:null});
 }
 async function setTurnMode(m){await db.ref('rooms/'+ROOM).update({turnMode:m,picker:''})}
 async function manualPick(){
@@ -326,7 +427,8 @@ $('btn-start').onclick=()=>{
 };
 setInterval(()=>{
  if(!ROOM||!curRoom)return;
- if(curRoom.state==='question'&&!curRoom.open&&Date.now()>=(curRoom.lockUntil||0)){
+ const r=curRoom;
+ if(r.state==='question'&&r.curQ&&r.curQ.type!=='auction'&&!r.open&&Date.now()>=(r.lockUntil||0)){
   db.ref('rooms/'+ROOM).update({open:true}).catch(()=>{});
  }
 },500);
