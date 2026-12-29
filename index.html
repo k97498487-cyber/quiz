@@ -21,6 +21,9 @@ button{font:inherit;font-weight:900;border:0;cursor:pointer;color:#fff;border-ra
 .wrap{max-width:1150px;margin:0 auto;padding:10px;position:relative;z-index:2}
 .card{background:#141a33ee;border:2px solid #2e3a6e;border-radius:18px;padding:14px;box-shadow:0 0 34px #3f5fff33,0 0 60px #ff5a6e22;position:relative;overflow:hidden}
 .card:before{content:'🎁';position:absolute;right:10px;bottom:6px;font-size:34px;opacity:.25;pointer-events:none}
+/* анимация появления экрана — как в А4 */
+.card.anim{animation:cardIn .45s ease-out}
+@keyframes cardIn{from{transform:scale(.88) translateY(18px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
 h1{font:clamp(24px,5vw,38px) 'Lilita One';margin:6px 0;color:var(--gold);text-shadow:0 0 20px #ffb03e88,0 2px 0 #7a2f00}
 .deco-big{font-size:clamp(40px,9vw,72px);letter-spacing:14px;margin:4px 0}
 input{font:16px Nunito;font-weight:800;background:#1e2a55;border:2px solid #3d4f9a;border-radius:12px;padding:12px;color:#fff;outline:none;width:100%}
@@ -57,9 +60,6 @@ input:focus{border-color:var(--gold)}
 #buzzer:active{transform:scale(.95)}
 #buzzer:disabled{filter:grayscale(1);opacity:.55;box-shadow:none}
 #buzzer.pressed{background:radial-gradient(circle at 40% 30%,#a2ff8a,#2e9c46 60%,#1d6b2e);border-color:#1d6b2e;box-shadow:0 0 60px #5ecb66}
-.tvbuzz{width:min(90vw,420px);min-height:160px;font:34px 'Lilita One';border-radius:24px;background:radial-gradient(circle at 40% 30%,#9fd8ff,#2b6cb8 60%,#153a6e);border:6px solid #0d2a4e;box-shadow:0 8px 0 #0d2a4e,0 0 60px #2b6cb866}
-.tvbuzz:active{transform:scale(.96)}
-.tvbuzz:disabled{filter:grayscale(1);opacity:.55;box-shadow:none}
 .timer-wrap{margin:8px auto}
 .timer-big{display:inline-grid;place-items:center;min-width:110px;padding:10px 22px;border-radius:50px;font:clamp(38px,8vw,60px) 'Lilita One';color:var(--gold);background:#10142e;border:4px solid var(--gold);box-shadow:0 0 30px #ffd23e66,0 0 60px #ffd23e33;animation:tick 1s infinite alternate}
 @keyframes tick{from{box-shadow:0 0 20px #ffd23e55}to{box-shadow:0 0 50px #ffd23eaa}}
@@ -72,6 +72,9 @@ input:focus{border-color:var(--gold)}
 .musbtn{font:22px 'Lilita One';padding:18px 30px;background:linear-gradient(180deg,#ff8a9a,#e03a55);box-shadow:0 6px 0 #8a1e35;animation:melGlow 1.2s infinite alternate;border-radius:14px}
 @keyframes melGlow{from{box-shadow:0 6px 0 #8a1e35,0 0 20px #e03a5544}to{box-shadow:0 6px 0 #8a1e35,0 0 50px #e03a55aa}}
 .hintbox{background:#3a2a10;border:2px dashed #ffb03e;border-radius:12px;padding:12px;font-weight:900;color:var(--gold);animation:zoomIn .5s;max-width:560px;margin:8px auto}
+.freebtn{font:clamp(18px,4vw,30px) 'Lilita One';padding:18px;border-radius:14px;border:3px dashed #5ecb63;color:#7dff9a;background:#123a1f;animation:freeGlow 1.4s infinite alternate;max-width:560px;margin:8px auto}
+@keyframes freeGlow{from{box-shadow:0 0 10px #5ecb6633}to{box-shadow:0 0 40px #5ecb6699}}
+.whoans{font:clamp(18px,4vw,28px) 'Lilita One';padding:18px;border-radius:14px;border:3px solid #5ecb63;color:#7dff9a;background:#123a1f;animation:pulse .5s infinite alternate;max-width:560px;margin:8px auto}
 .link-box{background:#1e2a55;border:2px solid #3d4f9a;border-radius:12px;padding:10px;font-weight:800;word-break:break-all;font-size:13px}
 .qr{background:#fff;border-radius:14px;padding:10px;display:inline-block}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#141a33f0;border:2px solid var(--pur);border-radius:12px;padding:10px 18px;font-weight:900;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw;text-align:center;font-size:20px}
@@ -122,7 +125,7 @@ input:focus{border-color:var(--gold)}
  <div id="lob-host-ctrl" class="hidden" style="margin-top:14px"><button class="btn-g big" id="btn-start">НАЧАТЬ ИГРУ 🎉</button></div>
 </div>
 
-<div id="s-board" class="card hidden">
+<div id="s-board" class="card center hidden">
  <div class="center" style="margin-bottom:6px"><span class="roundtag" id="bd-round"></span></div>
  <div class="center" style="margin-bottom:6px"><span class="tag" id="bd-picker"></span></div>
  <div id="bd-big-view">
@@ -165,6 +168,8 @@ input:focus{border-color:var(--gold)}
  <div class="timer-wrap"><span class="timer-big" id="qs-timer">7</span></div>
  <div id="qs-hint" class="hintbox hidden"></div>
  <div id="qs-status" style="font-weight:900;color:#b8c0e8"></div>
+ <div id="qs-free" class="freebtn hidden">🔘 КНОПКА СВОБОДНА</div>
+ <div id="qs-whoans" class="whoans hidden"></div>
  <div id="qs-player-ctrl" class="hidden" style="margin-top:12px"></div>
  <div id="qs-host-ctrl" class="hidden" style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
   <button class="btn-p" onclick="showHint()">💡 ПОДСКАЗКА</button>
@@ -263,7 +268,17 @@ const CATS=[
   1000:{t:'Что станет больше, если перевернуть вверх ногами?',a:'Число 6',h:'Однозначное число, при перевороте — соседняя девятка'}}},
 ];
 const SCREENS=['s-home','s-lobby','s-board','s-auction','s-question','s-end'];
-function show(id){SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id))}
+/* анимация смены экрана: перезапускаем cardIn на видимой карточке */
+function show(id){
+ SCREENS.forEach(s=>{
+  const el=$(s);
+  const on=s===id;
+  el.classList.toggle('hidden',!on);
+  if(on){
+   el.classList.remove('anim');void el.offsetWidth;el.classList.add('anim');
+  }
+ });
+}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function myName(fallback){const n=$('in-name').value.trim()||fallback||'';if(n.length<2){toast('Введи имя (2+ символа)');return null}localStorage.setItem('nq_name',n);return n}
 async function createRoom(){
@@ -271,7 +286,7 @@ async function createRoom(){
  const code=Math.random().toString(36).slice(2,7).toUpperCase();
  try{
   await db.ref('rooms/'+code).set({code,hostId:UID,state:'lobby',turnMode:'host',picker:'',buzzed:'',open:false,lockUntil:0,answerUntil:0,openAt:0,hintShown:false,musicOn:false,round:1,board:{},curQ:null,bids:null,players:{[UID]:{name:n,score:0,host:true}}});
-  watch(code,true);
+  watch(code);
  }catch(e){dbStatus('✗ НЕ СМОГ СОЗДАТЬ КОМНАТУ: '+(e.code||e.message),false)}
 }
 async function joinRoom(){
@@ -281,7 +296,7 @@ async function joinRoom(){
   const snap=await db.ref('rooms/'+code).get().catch(()=>null);
   if(!snap||!snap.exists()){toast('Комната не найдена');return}
   await db.ref('rooms/'+code+'/players/'+UID).set({name:n,score:0,host:false});
-  watch(code,false);
+  watch(code);
  }catch(e){dbStatus('✗ НЕ СМОГ ВОЙТИ: '+(e.code||e.message),false)}
 }
 async function joinTV(){
@@ -291,16 +306,20 @@ async function joinTV(){
   const snap=await db.ref('rooms/'+code).get().catch(()=>null);
   if(!snap||!snap.exists()){toast('Комната не найдена');return}
   await db.ref('rooms/'+code+'/players/'+UID).set({name:'📺 '+n,score:0,host:false,tv:true});
-  watch(code,false,true);
+  watch(code);
  }catch(e){dbStatus('✗ НЕ СМОГ ПОДКЛЮЧИТЬ ЭКРАН: '+(e.code||e.message),false)}
 }
 let ROOM=null,UNSUB=null,IS_HOST=false,IS_TV=false,curRoom=null,tick=null,shownVerdict=0;
-function watch(code,host,tv){
- IS_HOST=!!host;IS_TV=!!tv;ROOM=code;
+function watch(code){
+ ROOM=code;
  if(UNSUB)UNSUB();
  UNSUB=db.ref('rooms/'+code).on('value',s=>{
   if(!s.exists()){toast('Комната закрыта');location.reload();return}
-  curRoom=s.val();render(curRoom);
+  curRoom=s.val();
+  /* ФИКС: роль определяем по hostId комнаты, а не по способу входа */
+  IS_HOST=(curRoom.hostId===UID);
+  IS_TV=!!((curRoom.players||{})[UID]&&curRoom.players[UID].tv);
+  render(curRoom);
  });
 }
 function playerList(r){return Object.entries(r.players||{}).map(([id,p])=>({id,...p})).sort((a,b)=>b.score-a.score)}
@@ -317,13 +336,13 @@ function render(r){
  }
  if(r.state==='lobby'){
   show('s-lobby');
-  $('lob-title').textContent=IS_HOST?'КОМНАТА СОЗДАНА 🎄':(IS_TV?'ТЫ — ЭКРАН 📺':'ТЫ В КОМНАТЕ!');
+  $('lob-title').textContent=r.hostId===UID?'КОМНАТА СОЗДАНА 🎄':(IS_TV?'ТЫ — ЭКРАН 📺':'ТЫ В КОМНАТЕ!');
   $('lob-code').textContent='КОД: '+r.code;
   const link=location.origin+location.pathname+'?room='+r.code;
   $('lob-link').textContent=link;
   $('lob-qr').src='https://api.qrserver.com/v1/create-qr-code/?size=160x160&data='+encodeURIComponent(link);
-  $('lob-players').innerHTML=playerList(r).map(p=>'<div class="tag" style="font-size:13px">'+(p.tv?'📺 ':(p.host?'👑 ':'🎅 '))+esc(p.name)+'</div>').join('');
-  $('lob-host-ctrl').classList.toggle('hidden',!IS_HOST);
+  $('lob-players').innerHTML=playerList(r).map(p=>'<div class="tag" style="font-size:13px">'+(p.tv?'📺 ':(p.id===r.hostId?'👑 ':'🎅 '))+esc(p.name)+'</div>').join('');
+  $('lob-host-ctrl').classList.toggle('hidden',!(r.hostId===UID&&!IS_TV));
   return;
  }
  if(r.state==='end'){show('s-end');renderEnd(r);return}
@@ -356,7 +375,6 @@ function renderBoard(r){
 }
 function pCard(p,r){
  const cls=(p.id===r.picker?' picker':'')+(p.id===r.buzzed?' buzz':'');
- /* ручное управление баллами — только для ведущего */
  const adj=(IS_HOST&&!IS_TV)
   ?'<div class="adjrow"><button class="btn-g" onclick="adjScore(\''+p.id+'\',1)">+ балл</button><button class="btn-r" onclick="adjScore(\''+p.id+'\',-1)">− балл</button></div>'
   :'';
@@ -368,7 +386,7 @@ function renderEnd(r){
 /* ===== РУЧНЫЕ БАЛЛЫ ===== */
 async function adjScore(id,sign){
  const r=curRoom;if(!r)return;
- const raw=prompt('Сколько баллов '+(sign>0?'НАЧИСЛИТЬ':'СНЯТЬ')+' у '+(r.players[id]||{}).name+'?',sign>0?'100':'100');
+ const raw=prompt('Сколько баллов '+(sign>0?'НАЧИСЛИТЬ':'СНЯТЬ')+' у '+(r.players[id]||{}).name+'?','100');
  if(raw===null)return;
  const v=parseInt(raw,10);
  if(!v||v<=0){toast('Введи число больше 0');return}
@@ -438,17 +456,20 @@ function renderQuestion(r){
  const q=r.curQ;
  const isAuction=q.type==='auction';
  const isMel=q.type==='melody';
- const cat=CATS[q.ci];
- $('qs-banner').textContent=cat.ico+' '+cat.name+' • '+q.val;
+ const cat=CATS[q.ci]||{};
+ /* ФИКС: подсказку читаем из списка тем — надёжнее для старых комнат */
+ const realHint=(CATS[q.ci]&&CATS[q.ci].q[q.val]&&CATS[q.ci].q[q.val].h)||q.hint||'';
+ const realSong=(CATS[q.ci]&&CATS[q.ci].q[q.val]&&CATS[q.ci].q[q.val].song)||q.song||'';
+ $('qs-banner').textContent=(cat.ico||'❄')+' '+(cat.name||'')+' • '+q.val;
  $('qs-tag').textContent=q.val+' БАЛЛОВ'+(isAuction?' • ПОБЕДИТЕЛЬ АУКЦИОНА ИГРАЕТ':'');
  $('qs-text').textContent=q.text;
- $('qs-hint').classList.toggle('hidden',!(r.hintShown&&q.h));
- $('qs-hint').textContent=q.h||'';
+ $('qs-hint').classList.toggle('hidden',!(r.hintShown&&realHint));
+ $('qs-hint').textContent=realHint;
  const play=$('qs-play');
  if(isMel){
   play.classList.remove('hidden');
   if(r.musicOn){
-   play.innerHTML='<button class="musbtn" onclick="openSong(\''+yts(q.song)+'\')">▶ ОТКРЫТЬ МЕЛОДИЮ: '+esc(q.song)+'</button>';
+   play.innerHTML='<button class="musbtn" onclick="openSong(\''+yts(realSong)+'\')">▶ ОТКРЫТЬ МЕЛОДИЮ: '+esc(realSong)+'</button>';
   }else if(IS_HOST&&!IS_TV){
    play.innerHTML='<button class="musbtn" onclick="turnOnMusic()">▶ ВКЛЮЧИТЬ МЕЛОДИЮ ДЛЯ ВСЕХ</button>';
   }else{
@@ -460,22 +481,36 @@ function renderQuestion(r){
  }
  if(IS_HOST&&!IS_TV){
   $('qs-ans').classList.remove('hidden');
-  $('qs-ans').textContent=isAuction?'Слушай ответчика! Время вышло — оцени: ВЕРНО или НЕВЕРНО':(isMel?'Правильная песня: '+q.song:'Ответ: '+q.answer);
+  $('qs-ans').textContent=isAuction?'Слушай ответчика! Время вышло — оцени: ВЕРНО или НЕВЕРНО':(isMel?'Правильная песня: '+realSong:'Ответ: '+q.answer);
   $('qs-host-ctrl').classList.remove('hidden');
   $('qs-player-ctrl').classList.add('hidden');
   $('qs-player-ctrl').innerHTML='';
+  $('qs-free').classList.add('hidden');
+  $('qs-whoans').classList.add('hidden');
  }else{
   $('qs-ans').classList.add('hidden');$('qs-host-ctrl').classList.add('hidden');
   if(!isAuction){
-   $('qs-player-ctrl').classList.remove('hidden');
+   /* кнопка «ЗАНЯТЬ» — только у игроков на телефоне */
    const my=r.buzzed===UID;
-   const btn=isMel&&IS_TV
-    ?'<button id="buzzer" class="tvbuzz" '+(r.buzzed||!r.open?'disabled':'')+'>📺 ЖМИ, ЕСЛИ ЗНАЕШЬ!</button>'
-    :'<button id="buzzer" '+(r.buzzed||!r.open?'disabled':'')+'>ЗАНЯТЬ!</button>';
-   $('qs-player-ctrl').innerHTML=btn+(my?'<p style="font-weight:900;color:#7dff9a">Ты первый! Отвечай вслух!</p>':'');
+   $('qs-player-ctrl').classList.remove('hidden');
+   $('qs-player-ctrl').innerHTML='<button id="buzzer" onclick="pressBuzzer()" '+(r.buzzed||!r.open?'disabled':'')+'>ЗАНЯТЬ!</button>'+(my?'<p style="font-weight:900;color:#7dff9a">Ты первый! Отвечай вслух!</p>':'');
   }else{
    $('qs-player-ctrl').classList.add('hidden');
    $('qs-player-ctrl').innerHTML='';
+  }
+  /* ТВ: статус без кнопки */
+  if(IS_TV){
+   if(r.buzzed){
+    $('qs-free').classList.add('hidden');
+    $('qs-whoans').classList.remove('hidden');
+    $('qs-whoans').textContent='🎤 ОТВЕЧАЕТ: '+((r.players[r.buzzed]||{}).name||'?');
+   }else{
+    $('qs-whoans').classList.add('hidden');
+    $('qs-free').classList.remove('hidden');
+   }
+  }else{
+   $('qs-free').classList.add('hidden');
+   $('qs-whoans').classList.add('hidden');
   }
  }
  clearInterval(tick);
@@ -483,14 +518,15 @@ function renderQuestion(r){
   const rr=curRoom;if(!rr)return;
   const T=$('qs-timer'),S=$('qs-status');
   const B=$('buzzer');
-  if(B&&!IS_HOST)B.disabled=!!rr.buzzed||!rr.open;
+  if(B)B.disabled=!!rr.buzzed||!rr.open;
   if(isAuction){
    if(rr.buzzed){
     const left=Math.max(0,Math.ceil(((rr.answerUntil||0)-Date.now())/1000));
     T.textContent=left;
     T.classList.toggle('danger',left<=10);
-    const who=(curRoom.players&&curRoom.players[rr.buzzed]||{}).name||'';
+    const who=((curRoom.players||{})[rr.buzzed]||{}).name||'';
     S.textContent=left>0?'Отвечает '+who+'. Называет вслух! Осталось '+left+' сек':'⏰ ВРЕМЯ ВЫШЛО! Ведущий оценивает: ВЕРНО или НЕВЕРНО';
+    if(IS_TV&&$('qs-whoans'))$('qs-whoans').textContent='🎤 ОТВЕЧАЕТ: '+who;
    }else{S.textContent='Ждём ставок...'}
   }else if(!rr.buzzed){
    const left=Math.max(0,Math.ceil(((rr.openAt||0)+20000-Date.now())/1000));
@@ -501,7 +537,7 @@ function renderQuestion(r){
    const left=Math.max(0,Math.ceil(((rr.answerUntil||0)-Date.now())/1000));
    T.textContent=left;
    T.classList.toggle('danger',left<=10);
-   const who=(curRoom.players&&curRoom.players[rr.buzzed]||{}).name||'';
+   const who=((curRoom.players||{})[rr.buzzed]||{}).name||'';
    S.textContent=left>0?'Отвечает '+who+'. Слушай! Осталось '+left+' сек — не успеет, минус баллы!':'⏰ Время вышло — минус баллы!';
   }
  },250);
@@ -523,10 +559,12 @@ async function pick(ci,val){
   }else{
    await ref.update({...base,state:'question',open:false,lockUntil:Date.now()+7000,answerUntil:0,openAt:0,hintShown:false,musicOn:false});
   }
+  toast((cat.ico||'')+' '+CATS[ci].name+' • '+val+' баллов — ВЫБРАНО!');
  }catch(e){dbStatus('✗ ОШИБКА ВЫБОРА: '+(e.code||e.message),false)}
 }
+/* ФИКС: обработчик на месте — кнопка снова работает */
 function pressBuzzer(){
- if(!ROOM||!curRoom)return;
+ if(!ROOM||!curRoom||IS_TV)return;
  const ref=db.ref('rooms/'+ROOM);
  ref.child('buzzed').transaction(cur=>{
   if(!curRoom||curRoom.state!=='question'||curRoom.curQ&&curRoom.curQ.type==='auction'||!curRoom.open||cur)return;
@@ -535,7 +573,7 @@ function pressBuzzer(){
   if(err)dbStatus('✗ ОШИБКА КНОПКИ: '+err.code,false);
   if(committed){
    ref.update({answerUntil:Date.now()+20000});
-   toast('Первый! Отвечай вслух — 20 секунд!');
+   toast('Ты первый! Отвечай вслух — 20 секунд!');
   }
  });
 }
