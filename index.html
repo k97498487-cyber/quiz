@@ -120,10 +120,10 @@ input:focus{border-color:var(--neon)}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-/* ⬅️ ЗАМЕНИ apiKey на свой из настроек проекта; databaseURL подставь свой (виден в консоли RTDB сверху) */
+/* конфиг с твоими данными — уже вставлен */
 firebase.initializeApp({
- apiKey:"AIzaSyDcSFZG6WCU28ajq6HLf7jyC4VmhVd_Q3c",
- databaseURL:"https://quiz-XXXXX-default-rtdb.firebaseio.com"
+ apiKey:"AIzaSyBu3XNvKXFPd_T5U16oPss1P99GGoL1JjCY",
+ databaseURL:"https://quiz-10aab-default-rtdb.firebaseio.com"
 });
 const db=firebase.database();
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2400)}
@@ -188,7 +188,6 @@ function renderBoard(r){
  const rows=CATS.map((c,ci)=>{
   const cells=VALS.map(v=>{
    const used=r.board&&r.board[ci]&&r.board[ci][String(v)];
-   const locked=(r.picker&&r.picker!==UID&&!IS_HOST)||(!r.picker&&r.turnMode==='lowest'&&!IS_HOST);
    return '<div class="qval'+(used?' used':'')+'" onclick="pick('+ci+','+v+')">'+(used?'—':v)+'</div>';
   }).join('');
   return '<div class="qrow" style="grid-template-columns:2fr repeat(5,1fr)"><div class="qcat">'+c.name+'</div>'+cells+'</div>';
@@ -249,7 +248,7 @@ $('buzzer').onclick=()=>{
  if(!ROOM||!curRoom)return;
  const ref=db.ref('rooms/'+ROOM);
  ref.child('buzzed').transaction(cur=>{
-  if(curRoom.state!=='question'||!curRoom.open||cur)return; // кто-то уже занял
+  if(curRoom.state!=='question'||!curRoom.open||cur)return;
   return UID;
  },(err,committed)=>{
   if(committed){
@@ -289,14 +288,12 @@ $('btn-start').onclick=()=>{
  if(r.turnMode==='lowest'){picker=[...ps].sort((a,b)=>a.score-b.score)[0].id}
  db.ref('rooms/'+ROOM).update({state:'board',picker});
 };
-/* открытие кнопки через 7 сек — синхронно у всех */
 setInterval(()=>{
  if(!ROOM||!curRoom)return;
  if(curRoom.state==='question'&&!curRoom.open&&Date.now()>=(curRoom.lockUntil||0)){
   db.ref('rooms/'+ROOM).update({open:true}).catch(()=>{});
  }
 },500);
-/* финал, когда всё разгадано */
 setInterval(()=>{
  if(!ROOM||!curRoom||curRoom.state!=='board')return;
  const total=CATS.length*VALS.length;
@@ -304,7 +301,6 @@ setInterval(()=>{
  Object.values(curRoom.board||{}).forEach(o=>used+=Object.keys(o||{}).length);
  if(used>=total)db.ref('rooms/'+ROOM).update({state:'end'});
 },1500);
-/* авто-вход по ссылке ?room= */
 const urlRoom=new URLSearchParams(location.search).get('room');
 if(urlRoom){$('in-code').value=urlRoom;const n=localStorage.getItem('nq_name');if(n){$('in-name').value=n;joinRoom()}}
 </script>
