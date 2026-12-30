@@ -283,6 +283,8 @@ window.addEventListener('unhandledrejection',function(ev){
  var e=ev.reason||{};
  dbStatus('✗ ОШИБКА: '+((e&&e.code)||e.message||e),false);
 });
+/* ===== СТРАХОВКА ОТ undefined: вычищаем перед записью в базу ===== */
+function cleanPatch(p){return JSON.parse(JSON.stringify(p))}
 /* ===== ЗВУКИ (синтез, без файлов) ===== */
 var SND=(localStorage.getItem('nq_snd')||'1')==='1';
 var AC=null;
@@ -846,7 +848,6 @@ async function pick(ci,val){
  var isAuction=!!c.auction,isObj=!!c.obj,isDiff=!!c.diff;
  var curQ;
  if(isObj){
-  /* ФИКС: заполняем текстовые поля, иначе база не примет undefined */
   curQ={ci:ci,val:val,type:'obj',text:'',page:c.page,opts:c.opts,answer:c.a||'',hint:c.h||'',exp:c.exp||'',country:!!c.country};
  }else if(isDiff){
   curQ={ci:ci,val:val,type:'diff',text:'',answer:'',hint:''};
@@ -855,6 +856,8 @@ async function pick(ci,val){
  }
  var patch={state:'reveal',curQ:curQ,revealUntil:Date.now()+3000,open:false,lockUntil:0,answerUntil:0,openAt:0,hintShown:false,picker:'',buzzed:'',bids:null,lastVerdict:'',verdictOk:false,verdictWho:'',verdictAt:0,curAnswer:'',curExp:'',curChoice:-1,fire:null};
  patch['board/'+ci+'/'+val]=true;
+ /* СТРАХОВКА: вычищаем undefined перед записью — база больше не подавится */
+ patch=cleanPatch(patch);
  try{
   await ref.update(patch);
   toast((CATS[ci].ico||'')+' '+CATS[ci].name+' • '+val+' баллов — ВЫБРАНО!');
@@ -902,7 +905,7 @@ async function finishJudge(ok,who,val,extra){
  });
  await ref.child('players/'+who+'/score').transaction(function(v){return (v||0)+(ok?val:-val)});
  var upd={state:'answer',curAnswer:(extra&&extra.curAnswer)||r.curQ.answer||'',curExp:(extra&&extra.curExp)||'',curChoice:(extra&&extra.curChoice!==undefined)?extra.curChoice:-1,lastVerdict:ok?'ВЕРНО':'НЕВЕРНО',verdictOk:ok,verdictWho:name,verdictAt:Date.now(),answerShowUntil:Date.now()+5000,buzzed:'',open:false,lockUntil:0,openAt:0,hintShown:false};
- await ref.update(upd);
+ await ref.update(cleanPatch(upd));
 }
 async function judge(ok){
  if(!ROOM||!curRoom)return;
@@ -913,7 +916,7 @@ async function judge(ok){
 async function judgeSkip(){
  if(!ROOM||!curRoom)return;
  var r=curRoom;
- await db.ref('rooms/'+ROOM).update({state:'answer',curAnswer:r.curQ?r.curQ.answer:'',curExp:r.curQ?(r.curQ.exp||''):'',curChoice:-1,lastVerdict:'ПРОПУЩЕНО',verdictOk:false,verdictWho:'',verdictAt:Date.now(),answerShowUntil:Date.now()+3500,buzzed:'',open:false,lockUntil:0,openAt:0,hintShown:false});
+ await db.ref('rooms/'+ROOM).update(cleanPatch({state:'answer',curAnswer:r.curQ?r.curQ.answer:'',curExp:r.curQ?(r.curQ.exp||''):'',curChoice:-1,lastVerdict:'ПРОПУЩЕНО',verdictOk:false,verdictWho:'',verdictAt:Date.now(),answerShowUntil:Date.now()+3500,buzzed:'',open:false,lockUntil:0,openAt:0,hintShown:false}));
 }
 async function showHint(){
  if(!ROOM||!curRoom||curRoom.state!=='question')return;
@@ -966,7 +969,7 @@ setInterval(function(){
  }
  if(r.state==='question'&&(t==='normal'||t==='obj'||t==='diff')&&!r.buzzed&&r.open&&!r.hintShown&&Date.now()>=(r.openAt||0)+20000){
   if(t==='obj'||t==='diff'){
-   ref.update({state:'answer',curAnswer:r.curQ.answer||'',curExp:r.curQ.exp||'',curChoice:-1,lastVerdict:'НИКТО НЕ ОТВЕТИЛ',verdictOk:false,verdictWho:'',verdictAt:Date.now(),answerShowUntil:Date.now()+4500,open:false,hintShown:false}).catch(function(){});
+   ref.update(cleanPatch({state:'answer',curAnswer:r.curQ.answer||'',curExp:r.curQ.exp||'',curChoice:-1,lastVerdict:'НИКТО НЕ ОТВЕТИЛ',verdictOk:false,verdictWho:'',verdictAt:Date.now(),answerShowUntil:Date.now()+4500,open:false,hintShown:false})).catch(function(){});
   }else{
    ref.update({hintShown:true}).catch(function(){});
   }
@@ -980,7 +983,7 @@ setInterval(function(){
   }).then(function(){
    return ref.child('players/'+who+'/score').transaction(function(v){return (v||0)-val});
   }).then(function(){
-   return ref.update({state:'answer',curAnswer:r.curQ.answer||'',curExp:r.curQ.exp||'',curChoice:-1,lastVerdict:'НЕВЕРНО (время вышло)',verdictOk:false,verdictWho:name,verdictAt:Date.now(),answerShowUntil:Date.now()+5000,buzzed:'',open:false,lockUntil:0,openAt:0,hintShown:false});
+   return ref.update(cleanPatch({state:'answer',curAnswer:r.curQ.answer||'',curExp:r.curQ.exp||'',curChoice:-1,lastVerdict:'НЕВЕРНО (время вышло)',verdictOk:false,verdictWho:name,verdictAt:Date.now(),answerShowUntil:Date.now()+5000,buzzed:'',open:false,lockUntil:0,openAt:0,hintShown:false}));
   }).catch(function(){});
  }
 },500);
