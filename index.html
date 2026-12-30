@@ -92,7 +92,6 @@ input:focus{border-color:var(--gold)}
 .verdictbox.no .vd-big{color:#ff8a9a;text-shadow:0 0 30px #ff5a6e88}
 .ansbox{background:#0d1526;border:3px dashed var(--gold);border-radius:14px;padding:14px 18px;font:clamp(20px,4.5vw,34px) 'Lilita One';color:var(--gold);max-width:640px;margin:14px auto;animation:zoomIn .6s .3s backwards}
 .expbox{background:#0d1526;border:2px dashed #9fe8ff;border-radius:14px;padding:14px 18px;font-weight:800;color:var(--ice);max-width:640px;margin:12px auto;animation:zoomIn .6s .4s backwards;line-height:1.4}
-/* фото-категории */
 .imgbox{max-width:520px;margin:10px auto;border-radius:16px;border:4px solid var(--pur);overflow:hidden;background:#0d1526;animation:zoomIn .6s}
 .imgbox img{width:100%;display:block;max-height:340px;object-fit:cover}
 .imgfallback{font-size:80px;padding:40px 0}
@@ -102,14 +101,12 @@ input:focus{border-color:var(--gold)}
 .optbtn.right{background:linear-gradient(180deg,#7dff9a55,#2e9c4655);border-color:#5ecb63}
 .optbtn.wrong{background:linear-gradient(180deg,#ff8a9a55,#d43a5555);border-color:#ff5a6e}
 .optbtn:disabled{opacity:.75}
-/* отличия: два панно */
 .diffwrap{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
 .scenebox{position:relative;width:min(46vw,340px);aspect-ratio:4/3;background:linear-gradient(160deg,#22306b,#141a33);border:3px solid var(--pur);border-radius:12px;overflow:hidden;box-shadow:0 0 20px #8d3fe044}
 .scenelbl{position:absolute;top:4px;left:8px;font:900 10px Nunito;letter-spacing:2px;color:#8a94c8}
 .sitem{position:absolute;transform:translate(-50%,-50%);user-select:none;line-height:1}
 .ring{position:absolute;transform:translate(-50%,-50%);border:3px dashed #ff5a6e;border-radius:50%;width:54px;height:54px;box-shadow:0 0 14px #ff5a6e88;animation:pulse .6s infinite alternate}
 .difflist{max-width:640px;margin:10px auto;text-align:left;font-weight:800;color:#ffd28a;background:#0d1526;border:2px dashed #ffb03e;border-radius:12px;padding:12px 16px;animation:zoomIn .6s .3s backwards;line-height:1.6}
-/* огненная серия */
 #fire-ov{position:fixed;inset:0;z-index:90;pointer-events:none;background:radial-gradient(circle at 50% 60%,#ff6a1e22,#00000000 70%)}
 .fire-text{position:absolute;top:26%;left:50%;transform:translate(-50%,-50%);font:clamp(26px,7vw,64px) 'Lilita One';color:var(--gold);text-shadow:0 0 30px #ff6a1ecc,0 0 80px #ff3a0e88;text-align:center;animation:fireIn .6s cubic-bezier(.2,1.6,.4,1);white-space:nowrap}
 #fire-ov.lvl2 .fire-text{color:#ffd23e;text-shadow:0 0 40px #ff6a1eff,0 0 120px #ff3a0ecc}
@@ -418,7 +415,6 @@ function loadWikiImg(page,elId){
  x.onerror=function(){IMGC[page]=null;paint(null)};
  x.send();
 }
-/* сцены для «Что изменилось?» */
 function diffCounts(D){
  var res=[];
  for(var i=0;i<D.left.length;i++){if(D.left[i]!==D.right[i])res.push(i)}
@@ -447,9 +443,6 @@ function diffChangeList(D){
   else out.push('Вместо '+D.left[i]+' — '+D.right[i]);
  }
  return out;
-}
-function optHtml(text,cls,onclick){
- return '<button class="optbtn'+(cls?' '+cls:'')+'"'+(onclick?' onclick="'+onclick+'"':' disabled')+'>'+text+'</button>';
 }
 var SCREENS=['s-home','s-lobby','s-board','s-reveal','s-auction','s-question','s-answer','s-end'];
 function show(id){
@@ -598,7 +591,7 @@ function renderAnswer(r){
   anDiff.innerHTML='<div class="rv-small">ЗДЕСЬ БЫЛИ ОТЛИЧИЯ</div>'+diffPanelsHTML(D,true)+
    '<div class="rv-small">НАЙТИ НУЖНО БЫЛО: '+n+'</div><div class="difflist">🔍 '+diffChangeList(D).join('<br>🔍 ')+'</div>';
  }
- if(r.curQ&&(r.curQ.type==='obj')){
+ if(r.curQ&&r.curQ.type==='obj'){
   loadWikiImg(r.curQ.page,'an-img');
   anOpts.innerHTML=(r.curQ.opts||[]).map(function(o,i){
    var cls=o===r.curAnswer?' right':'';
@@ -856,7 +849,8 @@ async function pick(ci,val){
  if(isObj){
   curQ={ci:ci,val:val,page:c.page,opts:c.opts,answer:c.a,exp:c.exp,country:!!c.country,type:'obj'};
  }else if(isDiff){
-  curQ={ci:ci,val:val,type:'diff'};
+  /* ФИКС: у diff-вопроса заполняем текстовые поля, иначе база не примет undefined */
+  curQ={ci:ci,val:val,type:'diff',text:'',answer:'',hint:''};
  }else{
   curQ={ci:ci,val:val,text:c.t,answer:c.a||'',hint:c.h||'',type:isAuction?'auction':'normal'};
  }
@@ -884,7 +878,6 @@ function pressBuzzer(){
   }
  });
 }
-/* выбор варианта в фото-категориях: судим автоматически */
 async function answerObj(i){
  if(!ROOM||!curRoom||curRoom.state!=='question')return;
  var r=curRoom;
@@ -893,7 +886,6 @@ async function answerObj(i){
  var ok=q.opts[i]===q.answer;
  await finishJudge(ok,r.buzzed,q.val,{curAnswer:q.answer,curExp:q.exp||'',curChoice:i});
 }
-/* общий финал судейства: баллы + серия + огонь + показ ответа */
 async function finishJudge(ok,who,val,extra){
  var ref=db.ref('rooms/'+ROOM);
  var r=curRoom;
