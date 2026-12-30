@@ -565,8 +565,8 @@ async function pick(ci,val){
  }else{
   patch={state:'question',curQ:curQ,open:false,lockUntil:Date.now()+7000,answerUntil:0,openAt:0,hintShown:false,musicOn:false,picker:'',buzzed:'',bids:null,lastVerdict:'',verdictOk:false,verdictWho:'',verdictAt:0};
  }
- var bUpd={};bUpd[ci+'/'+val]=true;
- patch.board=bUpd;
+ /* ФИКС: помечаем использованную клетку путём, а не вложенным объектом — база принимает только такой путь */
+ patch['board/'+ci+'/'+val]=true;
  try{
   await ref.update(patch);
   toast((CATS[ci].ico||'')+' '+CATS[ci].name+' • '+val+' баллов — ВЫБРАНО!');
