@@ -52,6 +52,9 @@ input:focus{border-color:var(--gold)}
 .pcard .score{font:24px 'Lilita One';color:var(--gold)}
 .pcard .score.neg{color:#ff8a9a}
 .pcard small{color:#b8c0e8;font-size:10px;font-weight:800}
+.pcard.winner{border-color:var(--gold);box-shadow:0 0 50px #ffd23e99,0 0 100px #ffb03e55;animation:winGlow 1s infinite alternate}
+@keyframes winGlow{from{transform:scale(1)}to{transform:scale(1.08);box-shadow:0 0 70px #ffd23ecc}}
+.pcard .streak{color:#ff8a4a;font:900 11px Nunito}
 .adjrow{display:flex;gap:4px;justify-content:center;margin-top:6px}
 .adjrow button{padding:5px 10px;font-size:13px;border-radius:8px}
 #buzzer{width:min(78vw,300px);aspect-ratio:1;border-radius:50%;font:30px 'Lilita One';background:radial-gradient(circle at 40% 30%,#ff9a6b,#e0361e 60%,#8a1408);border:6px solid #5a0e04;box-shadow:0 8px 0 #5a0e04,0 0 50px #e0361e66;transition:.1s}
@@ -61,6 +64,9 @@ input:focus{border-color:var(--gold)}
 .timer-big{display:inline-grid;place-items:center;min-width:110px;padding:10px 22px;border-radius:50px;font:clamp(38px,8vw,60px) 'Lilita One';color:var(--gold);background:#10142e;border:4px solid var(--gold);box-shadow:0 0 30px #ffd23e66;animation:tick 1s infinite alternate}
 @keyframes tick{from{box-shadow:0 0 20px #ffd23e55}to{box-shadow:0 0 50px #ffd23eaa}}
 .timer-big.danger{color:#ff8a9a;border-color:#ff5a6e;box-shadow:0 0 50px #ff5a6e99}
+/* замедление времени: пульсация за 3 секунды до конца */
+.timer-big.slow{color:#ff4a5a;border-color:#ff4a5a;animation:slowPulse .5s infinite alternate}
+@keyframes slowPulse{from{transform:scale(1);box-shadow:0 0 20px #ff4a5a66}to{transform:scale(1.22);box-shadow:0 0 80px #ff4a5acc}}
 .qbig{font:clamp(18px,4vw,30px) 'Lilita One';line-height:1.3;margin:10px 0}
 @media(min-width:900px){.qbig{font-size:clamp(32px,4.5vw,48px)}.card{padding:26px}}
 .ans{background:#1e2a55;border:2px dashed var(--neon);border-radius:12px;padding:10px 14px;font-weight:800;color:var(--gold)}
@@ -70,7 +76,6 @@ input:focus{border-color:var(--gold)}
 .freebtn{font:clamp(18px,4vw,30px) 'Lilita One';padding:18px;border-radius:14px;border:3px dashed #5ecb63;color:#7dff9a;background:#123a1f;animation:freeGlow 1.4s infinite alternate;max-width:560px;margin:8px auto}
 @keyframes freeGlow{from{box-shadow:0 0 10px #5ecb6633}to{box-shadow:0 0 40px #5ecb6699}}
 .whoans{font:clamp(18px,4vw,28px) 'Lilita One';padding:18px;border-radius:14px;border:3px solid #5ecb63;color:#7dff9a;background:#123a1f;animation:pulse .5s infinite alternate;max-width:560px;margin:8px auto}
-/* карточка темы как в А4: тёмная панель, тема крупно, баллы под ней */
 .revealbox{background:#0d1526;border-radius:18px;border:3px solid #2e3a6e;max-width:760px;margin:24px auto;padding:40px 20px;animation:rvIn .8s cubic-bezier(.2,1.4,.4,1)}
 @keyframes rvIn{0%{transform:scale(.2) rotate(-8deg);opacity:0}60%{transform:scale(1.12) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(0)}}
 .rv-cat{font:clamp(26px,6vw,54px) 'Lilita One';letter-spacing:2px;text-transform:uppercase}
@@ -78,7 +83,6 @@ input:focus{border-color:var(--gold)}
 .rv-line{width:120px;height:4px;background:var(--gold);margin:10px auto;border-radius:2px;animation:lineGrow .8s .3s backwards}
 @keyframes lineGrow{from{width:0}}
 .rv-small{color:#8a94c8;font-weight:800;letter-spacing:3px;font-size:12px;text-transform:uppercase}
-/* вердикт и ответ после судейства */
 .verdictbox{max-width:760px;margin:16px auto;border-radius:18px;padding:30px 20px;animation:rvIn .7s cubic-bezier(.2,1.4,.4,1)}
 .verdictbox.ok{background:#0f2a16;border:4px solid #5ecb63}
 .verdictbox.no{background:#2a0f16;border:4px solid #ff5a6e}
@@ -86,6 +90,18 @@ input:focus{border-color:var(--gold)}
 .verdictbox.ok .vd-big{color:#7dff9a;text-shadow:0 0 30px #5ecb6688}
 .verdictbox.no .vd-big{color:#ff8a9a;text-shadow:0 0 30px #ff5a6e88}
 .ansbox{background:#0d1526;border:3px dashed var(--gold);border-radius:14px;padding:14px 18px;font:clamp(20px,4.5vw,34px) 'Lilita One';color:var(--gold);max-width:640px;margin:14px auto;animation:zoomIn .6s .3s backwards}
+/* огненная серия побед */
+#fire-ov{position:fixed;inset:0;z-index:90;pointer-events:none;background:radial-gradient(circle at 50% 60%,#ff6a1e22,#00000000 70%)}
+.fire-text{position:absolute;top:26%;left:50%;transform:translate(-50%,-50%);font:clamp(26px,7vw,64px) 'Lilita One';color:var(--gold);text-shadow:0 0 30px #ff6a1ecc,0 0 80px #ff3a0e88;text-align:center;animation:fireIn .6s cubic-bezier(.2,1.6,.4,1);white-space:nowrap}
+#fire-ov.lvl2 .fire-text{color:#ffd23e;text-shadow:0 0 40px #ff6a1eff,0 0 120px #ff3a0ecc}
+#fire-ov.lvl3 .fire-text{color:#fff;text-shadow:0 0 50px #ffd23eff,0 0 150px #ff3a0eff;animation:fireIn .6s cubic-bezier(.2,1.6,.4,1),fireShake .25s infinite}
+@keyframes fireIn{from{transform:translate(-50%,-50%) scale(0);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes fireShake{0%,100%{margin-left:-6px}50%{margin-left:6px}}
+.fire-emoji{position:absolute;top:-40px;font-size:34px;animation:fireFall linear forwards;text-shadow:0 0 20px #ff6a1e}
+@keyframes fireFall{to{transform:translateY(115vh) rotate(540deg);opacity:.2}}
+/* финал: конфетти и свечение */
+#end-confetti{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+.cfp{position:absolute;top:-40px;font-size:24px;animation:fireFall linear forwards}
 .link-box{background:#1e2a55;border:2px solid #3d4f9a;border-radius:12px;padding:10px;font-weight:800;word-break:break-all;font-size:13px}
 .qr{background:#fff;border-radius:14px;padding:10px;display:inline-block}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#141a33f0;border:2px solid var(--pur);border-radius:12px;padding:10px 18px;font-weight:900;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw;text-align:center;font-size:20px}
@@ -105,6 +121,8 @@ input:focus{border-color:var(--gold)}
 <body>
 <div id="snow"></div>
 <div class="garland"><span>🔔</span><span>🎁</span><span>❄️</span><span>🕯️</span><span>🍬</span><span>⛄</span><span>🔔</span><span>🎁</span><span>❄️</span><span>🍬</span><span>🕯️</span><span>⛄</span></div>
+<div id="fire-ov" class="hidden"><div class="fire-text" id="fire-text"></div><div id="fire-box"></div></div>
+<div id="end-confetti"></div>
 <div id="dbstatus" class="hidden"></div>
 <div class="wrap">
 
@@ -120,6 +138,7 @@ input:focus{border-color:var(--gold)}
    <button class="btn-g" onclick="joinRoom()">ВОЙТИ</button>
   </div>
   <div style="margin-top:8px"><button class="btn-dark" style="width:100%" onclick="joinTV()">📺 РЕЖИМ ПРОСМОТРА (ТЕЛЕВИЗОР)</button></div>
+  <div style="margin-top:8px"><button class="btn-dark" id="snd-btn" style="width:100%" onclick="toggleSnd()">🔊 ЗВУК: ВКЛ</button></div>
  </div>
 </div>
 
@@ -210,9 +229,9 @@ input:focus{border-color:var(--gold)}
 
 <div id="s-end" class="card center hidden">
  <div class="deco-big">🏆🎄🏆</div>
- <h1>ФИНАЛ! ВСЕ 3 РАУНДА ПРОЙДЕНЫ!</h1>
+ <h1 id="end-title">ФИНАЛ!</h1>
  <div id="end-podium"></div>
- <button class="btn-p" onclick="location.reload()">В ГЛАВНОЕ МЕНЮ</button>
+ <button class="btn-p big" onclick="location.reload()">В ГЛАВНОЕ МЕНЮ</button>
 </div>
 
 </div>
@@ -244,6 +263,39 @@ window.addEventListener('unhandledrejection',function(ev){
  var e=ev.reason||{};
  dbStatus('✗ ОШИБКА: '+((e&&e.code)||e.message||e),false);
 });
+/* ===== ЗВУКИ (синтез, без файлов) ===== */
+var SND=(localStorage.getItem('nq_snd')||'1')==='1';
+var AC=null;
+function ac(){
+ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}
+ return AC;
+}
+function tone(f,d,type,vol,when){
+ var c=ac();if(!c||!SND)return;
+ var o=c.createOscillator(),g=c.createGain();
+ o.type=type||'sine';o.frequency.value=f;
+ g.gain.value=vol||0.15;
+ o.connect(g);g.connect(c.destination);
+ var t=c.currentTime+(when||0);
+ o.start(t);o.stop(t+(d||0.2));
+}
+function sndWin(){tone(523,.14,'sine',.16);tone(659,.14,'sine',.16,.12);tone(784,.3,'sine',.16,.24)}
+function sndFail(){tone(220,.22,'sawtooth',.1);tone(170,.35,'sawtooth',.1,.16)}
+function sndAlarm(){tone(880,.09,'square',.09);tone(880,.09,'square',.09,.14);tone(880,.09,'square',.09,.28)}
+function sndFanfare(level){
+ var base=[523,659,784,1046];
+ var n=level>=20?7:(level>=15?6:(level>=10?5:4));
+ for(var i=0;i<n;i++){tone(base[i%4]*(level>=15?2:1),.13,'sine',.16,i*.11)}
+}
+function updateSndBtn(){$('snd-btn').textContent=SND?'🔊 ЗВУК: ВКЛ':'🔇 ЗВУК: ВЫКЛ'}
+function toggleSnd(){
+ SND=!SND;
+ localStorage.setItem('nq_snd',SND?'1':'0');
+ updateSndBtn();
+ toast(SND?'🔊 Звук включён':'🔇 Звук выключен');
+ if(SND)sndWin();
+}
+updateSndBtn();
 /* ===== СНЕГ ===== */
 (function(){
  var box=$('snow');
@@ -310,8 +362,8 @@ async function createRoom(){
  var n=myName();if(!n)return;
  var code=String(Math.floor(1000+Math.random()*9000));
  try{
-  var players={};players[UID]={name:n,score:0,host:true};
-  await db.ref('rooms/'+code).set({code:code,hostId:UID,state:'lobby',turnMode:'host',picker:'',buzzed:'',open:false,lockUntil:0,answerUntil:0,openAt:0,hintShown:false,round:1,board:{},curQ:null,revealUntil:0,answerShowUntil:0,curAnswer:'',bids:null,players:players});
+  var players={};players[UID]={name:n,score:0,host:true,streak:0};
+  await db.ref('rooms/'+code).set({code:code,hostId:UID,state:'lobby',turnMode:'host',picker:'',buzzed:'',open:false,lockUntil:0,answerUntil:0,openAt:0,hintShown:false,round:1,board:{},curQ:null,revealUntil:0,answerShowUntil:0,curAnswer:'',bids:null,fire:null,players:players});
   watch(code);
  }catch(e){dbStatus('✗ НЕ СМОГ СОЗДАТЬ КОМНАТУ: '+((e&&e.code)||e.message),false)}
 }
@@ -321,7 +373,7 @@ async function joinRoom(){
  try{
   var snap=await db.ref('rooms/'+code).get().catch(function(){return null});
   if(!snap||!snap.exists()){toast('Комната не найдена');return}
-  await db.ref('rooms/'+code+'/players/'+UID).set({name:n,score:0,host:false});
+  await db.ref('rooms/'+code+'/players/'+UID).set({name:n,score:0,host:false,streak:0});
   watch(code);
  }catch(e){dbStatus('✗ НЕ СМОГ ВОЙТИ: '+((e&&e.code)||e.message),false)}
 }
@@ -335,7 +387,7 @@ async function joinTV(){
   watch(code);
  }catch(e){dbStatus('✗ НЕ СМОГ ПОДКЛЮЧИТЬ ЭКРАН: '+((e&&e.code)||e.message),false)}
 }
-var ROOM=null,UNSUB=null,IS_HOST=false,IS_TV=false,curRoom=null,tick=null,shownVerdict=0;
+var ROOM=null,UNSUB=null,IS_HOST=false,IS_TV=false,curRoom=null,tick=null,shownVerdict=0,shownAnswer=0,shownFire=0,alarmFor=0,fireTimer=null;
 function watch(code){
  ROOM=code;
  if(UNSUB)UNSUB();
@@ -348,7 +400,7 @@ function watch(code){
   render(curRoom);
  });
 }
-function playerList(r){return Object.keys(r.players||{}).map(function(id){var p=r.players[id];return {id:id,name:p.name,score:p.score,host:p.host,tv:p.tv}}).sort(function(a,b){return b.score-a.score})}
+function playerList(r){return Object.keys(r.players||{}).map(function(id){var p=r.players[id];return {id:id,name:p.name,score:p.score,host:p.host,tv:p.tv,streak:p.streak||0}}).sort(function(a,b){return b.score-a.score})}
 function realPlayers(r){return playerList(r).filter(function(p){return !p.tv})}
 function canPick(r){
  if(IS_HOST&&!IS_TV)return true;
@@ -356,9 +408,19 @@ function canPick(r){
  return r.picker===UID&&!IS_TV;
 }
 function render(r){
+ /* вердикт: звук у всех */
+ if(r.state==='answer'&&(r.verdictAt||0)>shownAnswer){
+  shownAnswer=r.verdictAt;
+  if(r.verdictOk)sndWin();else sndFail();
+ }
  if(r.state==='board'&&r.lastVerdict&&(r.verdictAt||0)>shownVerdict){
   shownVerdict=r.verdictAt;
   toast((r.verdictOk?'✓ ':'✗ ')+r.lastVerdict+(r.verdictWho?' — '+r.verdictWho:''));
+ }
+ /* огненная серия: показ у всех */
+ if(r.fire&&(r.fire.at||0)>shownFire&&(r.fire.at||0)>Date.now()-6000){
+  shownFire=r.fire.at||0;
+  showFire(r.fire.count||5,r.fire.name||'');
  }
  if(r.state==='lobby'){
   show('s-lobby');
@@ -379,6 +441,30 @@ function render(r){
  if(r.state==='auction'){show('s-auction');renderAuction(r);return}
  if(r.state==='board'){show('s-board');renderBoard(r);return}
  if(r.state==='question'){show('s-question');renderQuestion(r)}
+}
+/* ===== ОГНЕННАЯ СЕРИЯ ===== */
+function showFire(count,name){
+ var ov=$('fire-ov');
+ ov.classList.remove('hidden','lvl2','lvl3');
+ if(count>=20)ov.classList.add('lvl3');
+ else if(count>=10)ov.classList.add('lvl2');
+ $('fire-text').textContent='🔥 '+count+' ПОБЕД ПОДРЯД!'+(name?' '+name:'')+' 🔥';
+ var box=$('fire-box');
+ box.innerHTML='';
+ var n=count>=20?60:(count>=15?45:(count>=10?36:26));
+ for(var i=0;i<n;i++){
+  var e=document.createElement('div');
+  e.className='fire-emoji';
+  e.textContent=Math.random()<.5?'🔥':'☄️';
+  e.style.left=Math.random()*100+'vw';
+  e.style.animationDuration=(1.2+Math.random()*1.8)+'s';
+  e.style.animationDelay=(Math.random()*1.2)+'s';
+  e.style.fontSize=(18+Math.random()*(count>=10?30:22))+'px';
+  box.appendChild(e);
+ }
+ sndFanfare(count);
+ clearTimeout(fireTimer);
+ fireTimer=setTimeout(function(){ov.classList.add('hidden');box.innerHTML=''},4200);
 }
 /* карточка темы как в А4 */
 function renderReveal(r){
@@ -431,15 +517,35 @@ function renderBoard(r){
 }
 function pCard(p,r){
  var cls=(p.id===r.picker?' picker':'')+(p.id===r.buzzed?' buzz':'');
+ var st=p.streak>=2?'<div class="streak">🔥 серия: '+p.streak+'</div>':'';
  var adj=(IS_HOST&&!IS_TV)
   ?'<div class="adjrow"><button class="btn-g" onclick="adjScore(\''+p.id+'\',1)">+ балл</button><button class="btn-r" onclick="adjScore(\''+p.id+'\',-1)">− балл</button></div>'
   :'';
- return '<div class="pcard'+cls+'"><small>'+(p.id===r.picker?'ВЫБИРАЕТ':p.id===r.buzzed?'ОТВЕЧАЕТ':'')+'</small><b>'+esc(p.name)+'</b><div class="score'+(p.score<0?' neg':'')+'">'+p.score+'</div></div>'+adj;
+ return '<div class="pcard'+cls+'"><small>'+(p.id===r.picker?'ВЫБИРАЕТ':p.id===r.buzzed?'ОТВЕЧАЕТ':'')+'</small><b>'+esc(p.name)+'</b><div class="score'+(p.score<0?' neg':'')+'">'+p.score+'</div>'+st+'</div>'+adj;
 }
+/* ===== ФИНАЛ: конфетти + свечение победителя ===== */
 function renderEnd(r){
- $('end-podium').innerHTML=realPlayers(r).map(function(p,i){
-  return '<div class="pcard" style="margin:8px auto;max-width:280px"><b>'+(i+1)+' место: '+esc(p.name)+'</b><div class="score'+(p.score<0?' neg':'')+'">'+p.score+'</div></div>';
+ var ps=realPlayers(r);
+ $('end-title').textContent='ФИНАЛ! ВСЕ 3 РАУНДА ПРОЙДЕНЫ!';
+ $('end-podium').innerHTML=ps.map(function(p,i){
+  return '<div class="pcard'+(i===0?' winner':'')+'" style="margin:8px auto;max-width:280px"><b>'+(i===0?'🏆 ':'')+(i+1)+' место: '+esc(p.name)+'</b><div class="score'+(p.score<0?' neg':'')+'">'+p.score+'</div><div class="streak">🔥 лучшая серия: '+p.streak+'</div></div>';
  }).join('')||'<p>Игроков не было</p>';
+ var box=$('end-confetti');
+ if(!box.dataset.done){
+  box.dataset.done='1';
+  var em=['🎉','✨','🎊','⭐','❄️','🎁'];
+  for(var i=0;i<50;i++){
+   var e=document.createElement('div');
+   e.className='cfp';
+   e.textContent=em[Math.floor(Math.random()*em.length)];
+   e.style.left=Math.random()*100+'vw';
+   e.style.animationDuration=(2+Math.random()*3)+'s';
+   e.style.animationDelay=(Math.random()*2)+'s';
+   e.style.fontSize=(16+Math.random()*22)+'px';
+   box.appendChild(e);
+  }
+ }
+ sndFanfare(20);
 }
 async function adjScore(id,sign){
  var r=curRoom;if(!r)return;
@@ -566,6 +672,8 @@ function renderQuestion(r){
     var left=Math.max(0,Math.ceil(((rr.answerUntil||0)-Date.now())/1000));
     T.textContent=left;
     T.classList.toggle('danger',left<=10);
+    T.classList.toggle('slow',left<=3);
+    if(left<=3&&alarmFor!==rr.answerUntil){alarmFor=rr.answerUntil;sndAlarm()}
     var who=pname(rr,rr.buzzed)||'';
     S.textContent=left>0?'Отвечает '+who+'. Называет вслух! Осталось '+left+' сек':'⏰ ВРЕМЯ ВЫШЛО! Ведущий оценивает: ВЕРНО или НЕВЕРНО';
     if(IS_TV)$('qs-whoans').textContent='🎤 ОТВЕЧАЕТ: '+who;
@@ -574,11 +682,15 @@ function renderQuestion(r){
    var left2=Math.max(0,Math.ceil(((rr.openAt||0)+20000-Date.now())/1000));
    T.textContent=left2||'💡';
    T.classList.toggle('danger',left2<=5);
+   T.classList.toggle('slow',left2>0&&left2<=3);
+   if(left2>0&&left2<=3&&alarmFor!=='open-'+rr.openAt){alarmFor='open-'+rr.openAt;sndAlarm()}
    S.textContent=left2>0?'Жми кнопку, если знаешь! Осталось '+left2+' сек':'Время вышло — подсказка у всех!';
   }else{
    var left3=Math.max(0,Math.ceil(((rr.answerUntil||0)-Date.now())/1000));
    T.textContent=left3;
    T.classList.toggle('danger',left3<=10);
+   T.classList.toggle('slow',left3<=3);
+   if(left3<=3&&alarmFor!==rr.answerUntil){alarmFor=rr.answerUntil;sndAlarm()}
    var who2=pname(rr,rr.buzzed)||'';
    S.textContent=left3>0?'Отвечает '+who2+'. Слушай! Осталось '+left3+' сек — не успеет, минус баллы!':'⏰ Время вышло — минус баллы!';
   }
@@ -593,7 +705,7 @@ async function pick(ci,val){
  var c=CATS[ci].q[val];
  var isAuction=!!c.auction;
  var curQ={ci:ci,val:val,text:c.t,answer:c.a||'',hint:c.h||'',type:isAuction?'auction':'normal'};
- var patch={state:'reveal',curQ:curQ,revealUntil:Date.now()+3000,open:false,lockUntil:0,answerUntil:0,openAt:0,hintShown:false,picker:'',buzzed:'',bids:null,lastVerdict:'',verdictOk:false,verdictWho:'',verdictAt:0,curAnswer:''};
+ var patch={state:'reveal',curQ:curQ,revealUntil:Date.now()+3000,open:false,lockUntil:0,answerUntil:0,openAt:0,hintShown:false,picker:'',buzzed:'',bids:null,lastVerdict:'',verdictOk:false,verdictWho:'',verdictAt:0,curAnswer:'',fire:null};
  patch['board/'+ci+'/'+val]=true;
  try{
   await ref.update(patch);
@@ -612,16 +724,30 @@ function pressBuzzer(){
   if(err)dbStatus('✗ ОШИБКА КНОПКИ: '+((err&&err.code)||''),false);
   if(committed){
    ref.update({answerUntil:Date.now()+20000});
+   tone(1200,.12,'sine',.2);
    toast('Ты первый! Отвечай вслух — 20 секунд!');
   }
  });
 }
+/* судим: ведущий меняет счёт и серию побед одним ходом */
 async function judge(ok){
  if(!ROOM||!curRoom)return;
  var r=curRoom;
  if(!r.buzzed||r.state!=='question')return;
  var who=r.buzzed,val=r.curQ.val;
  var name=pname(r,who);
+ await db.ref('rooms/'+ROOM+'/players/'+who).transaction(function(p){
+  if(!p)return p;
+  var ns=ok?((p.streak||0)+1):0;
+  p.streak=ns;
+  return p;
+ },function(err,committed,snap){
+  if(err||!committed||!snap)return;
+  var st=snap.val().streak||0;
+  if(st===5||st===10||st===15||st===20){
+   db.ref('rooms/'+ROOM+'/fire').set({who:who,name:name,count:st,at:Date.now()}).catch(function(){});
+  }
+ });
  await db.ref('rooms/'+ROOM+'/players/'+who+'/score').transaction(function(v){return (v||0)+(ok?val:-val)});
  await db.ref('rooms/'+ROOM).update({state:'answer',curAnswer:r.curQ.answer||'',lastVerdict:ok?'ВЕРНО':'НЕВЕРНО',verdictOk:ok,verdictWho:name,verdictAt:Date.now(),answerShowUntil:Date.now()+5000,buzzed:'',open:false,lockUntil:0,openAt:0,hintShown:false});
 }
@@ -634,6 +760,7 @@ async function showHint(){
  if(!ROOM||!curRoom||curRoom.state!=='question')return;
  try{
   await db.ref('rooms/'+ROOM+'/hintShown').set(true);
+  tone(988,.12,'sine',.14);
   toast('💡 Подсказка вышла у всех!');
  }catch(e){dbStatus('✗ ОШИБКА ПОДСКАЗКИ: '+((e&&e.code)||e.message),false)}
 }
@@ -684,7 +811,13 @@ setInterval(function(){
  }
  if(IS_HOST&&!IS_TV&&r.state==='question'&&t==='normal'&&r.buzzed&&r.answerUntil>0&&Date.now()>=(r.answerUntil||0)){
   var who=r.buzzed,val=r.curQ.val,name=pname(r,who);
-  ref.child('players/'+who+'/score').transaction(function(v){return (v||0)-val}).then(function(){
+  ref.child('players/'+who).transaction(function(p){
+   if(!p)return p;
+   p.streak=0;
+   return p;
+  }).then(function(){
+   return ref.child('players/'+who+'/score').transaction(function(v){return (v||0)-val});
+  }).then(function(){
    return ref.update({state:'answer',curAnswer:r.curQ.answer||'',lastVerdict:'НЕВЕРНО (время вышло)',verdictOk:false,verdictWho:name,verdictAt:Date.now(),answerShowUntil:Date.now()+5000,buzzed:'',open:false,lockUntil:0,openAt:0,hintShown:false});
   }).catch(function(){});
  }
