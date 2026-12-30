@@ -43,6 +43,7 @@ input:focus{border-color:var(--gold)}
 .qval.locked{opacity:.4;pointer-events:none}
 .qval.auc{border-color:#ffb03e;background:linear-gradient(180deg,#5f3a1e,#472a15);color:#ffd28a;box-shadow:0 0 14px #b8652b55}
 .qval.obj{border-color:#c77dff;background:linear-gradient(180deg,#3a1e5f,#2a1547);color:#e0c8ff;box-shadow:0 0 14px #8d3fe055}
+.qval.dif{border-color:#5ee0c8;background:linear-gradient(180deg,#1e4f44,#154738);color:#c8ffe8;box-shadow:0 0 14px #2bc8a055}
 .players-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:12px 2px}
 .pcard{flex:1 1 130px;max-width:200px;min-width:120px;background:linear-gradient(135deg,#26336b,#1a2050);border:2px solid var(--pur);border-radius:14px;padding:10px;box-shadow:0 0 20px #8d3fe044;text-align:center}
 .pcard.picker{border-color:var(--gold);box-shadow:0 0 30px #ffd23e88;animation:pickPulse .8s infinite alternate}
@@ -91,7 +92,7 @@ input:focus{border-color:var(--gold)}
 .verdictbox.no .vd-big{color:#ff8a9a;text-shadow:0 0 30px #ff5a6e88}
 .ansbox{background:#0d1526;border:3px dashed var(--gold);border-radius:14px;padding:14px 18px;font:clamp(20px,4.5vw,34px) 'Lilita One';color:var(--gold);max-width:640px;margin:14px auto;animation:zoomIn .6s .3s backwards}
 .expbox{background:#0d1526;border:2px dashed #9fe8ff;border-radius:14px;padding:14px 18px;font-weight:800;color:var(--ice);max-width:640px;margin:12px auto;animation:zoomIn .6s .4s backwards;line-height:1.4}
-/* фото-категория */
+/* фото-категории */
 .imgbox{max-width:520px;margin:10px auto;border-radius:16px;border:4px solid var(--pur);overflow:hidden;background:#0d1526;animation:zoomIn .6s}
 .imgbox img{width:100%;display:block;max-height:340px;object-fit:cover}
 .imgfallback{font-size:80px;padding:40px 0}
@@ -101,6 +102,13 @@ input:focus{border-color:var(--gold)}
 .optbtn.right{background:linear-gradient(180deg,#7dff9a55,#2e9c4655);border-color:#5ecb63}
 .optbtn.wrong{background:linear-gradient(180deg,#ff8a9a55,#d43a5555);border-color:#ff5a6e}
 .optbtn:disabled{opacity:.75}
+/* отличия: два панно */
+.diffwrap{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.scenebox{position:relative;width:min(46vw,340px);aspect-ratio:4/3;background:linear-gradient(160deg,#22306b,#141a33);border:3px solid var(--pur);border-radius:12px;overflow:hidden;box-shadow:0 0 20px #8d3fe044}
+.scenelbl{position:absolute;top:4px;left:8px;font:900 10px Nunito;letter-spacing:2px;color:#8a94c8}
+.sitem{position:absolute;transform:translate(-50%,-50%);user-select:none;line-height:1}
+.ring{position:absolute;transform:translate(-50%,-50%);border:3px dashed #ff5a6e;border-radius:50%;width:54px;height:54px;box-shadow:0 0 14px #ff5a6e88;animation:pulse .6s infinite alternate}
+.difflist{max-width:640px;margin:10px auto;text-align:left;font-weight:800;color:#ffd28a;background:#0d1526;border:2px dashed #ffb03e;border-radius:12px;padding:12px 16px;animation:zoomIn .6s .3s backwards;line-height:1.6}
 /* огненная серия */
 #fire-ov{position:fixed;inset:0;z-index:90;pointer-events:none;background:radial-gradient(circle at 50% 60%,#ff6a1e22,#00000000 70%)}
 .fire-text{position:absolute;top:26%;left:50%;transform:translate(-50%,-50%);font:clamp(26px,7vw,64px) 'Lilita One';color:var(--gold);text-shadow:0 0 30px #ff6a1ecc,0 0 80px #ff3a0e88;text-align:center;animation:fireIn .6s cubic-bezier(.2,1.6,.4,1);white-space:nowrap}
@@ -215,6 +223,7 @@ input:focus{border-color:var(--gold)}
  <div class="qbig" id="qs-text"></div>
  <div id="qs-img" class="imgbox hidden"></div>
  <div id="qs-opts" class="optgrid"></div>
+ <div id="qs-diff"></div>
  <div class="ans hidden" id="qs-ans"></div>
  <div class="timer-wrap"><span class="timer-big" id="qs-timer">7</span></div>
  <div id="qs-hint" class="hintbox hidden"></div>
@@ -237,6 +246,7 @@ input:focus{border-color:var(--gold)}
  </div>
  <div id="an-img" class="imgbox hidden"></div>
  <div id="an-opts" class="optgrid"></div>
+ <div id="an-diff"></div>
  <div id="an-answrap"></div>
  <div class="rv-small" style="margin-top:10px">СЕЙЧАС ВЕРНЁМСЯ К ТАБЛО...</div>
 </div>
@@ -342,18 +352,39 @@ var CATS=[
   600:{t:'Назови как можно больше известных футболистов за 1 минуту!'},
   800:{t:'Назови как можно больше пород собак за 1 минуту!'},
   1000:{t:'Назови как можно больше столиц государств за 1 минуту!'}}},
- {name:'ИНТЕРНЕТ',ico:'🌐',q:{
-  200:{t:'Поисковик от Яндекса — как называется?',a:'Яндекс Поиск',h:'Главная страница Рунета с красно-жёлтой строкой поиска'},
-  400:{t:'Что значит «лол»?',a:'Смех (laughing out loud)',h:'Три английские буквы, первая — L'},
-  600:{t:'Основатель Facebook?',a:'Марк Цукерберг',h:'Имя — Марк, фамилия начинается на «Ц»'},
-  800:{t:'Как расшифровывается URL?',a:'Uniform Resource Locator',h:'Первое слово расшифровки — Uniform'},
-  1000:{t:'Год появления YouTube?',a:'2005',h:'В этом году загрузили первое видео «Я в зоопарке»'}}},
  {name:'ЧТО ЭТО И ЗАЧЕМ?',obj:true,ico:'📷',q:{
   200:{page:'Чеснокодавилка',opts:['Тёрка для сыра','Чеснокодавилка','Машинка для уборки крошек','Пресс для масла'],a:'Чеснокодавилка',exp:'Она выдавливает зубчики чеснока через мелкие дырочки — получаются маленькие кусочки, которые удобно размешивать в еде.'},
   400:{page:'Шейкер (барная посуда)',opts:['Термос для чая','Коктейльный шейкер','Заварочный чайник','Банка для крупы'],a:'Коктейльный шейкер',exp:'В шейкере смешивают и охлаждают коктейли: наливают сок, сироп и лёд, закрывают крышкой и сильно трясут.'},
   600:{page:'Орехокол',opts:['Кусачки для проволоки','Щипцы для орехов','Держатель для кастрюли','Зажим для бумаг'],a:'Щипцы для орехов',exp:'Между губками кладут орех и сжимают ручки — скорлупа трескается, а ядро остаётся целым.'},
   800:{page:'Пяльцы',opts:['Увеличительное стекло','Пяльцы','Рамка для фотографий','Теннисная ракетка'],a:'Пяльцы',exp:'Пяльцы натягивают ткань для вышивания: иголке легче прошивать стежки, а узор получается ровным.'},
   1000:{page:'Соковарка',opts:['Мантоварка','Соковарка','Самовар','Пароварка для овощей'],a:'Соковарка',exp:'Соковарка готовит сок паром: в нижней части кипятят воду, пар проходит через ягоды в средней части, а сок собирается в верхней и вытекает через трубочку.'}}},
+ {name:'УГАДАЙ СТРАНУ',obj:true,country:true,ico:'🌍',q:{
+  200:{page:'Эйфелева башня',opts:['Франция','Италия','Испания','Португалия'],a:'Франция',exp:'Эйфелеву башню построили к Всемирной выставке 1889 года как временную конструкцию — её чуть не разобрали, но она осталась и стала символом Парижа.'},
+  400:{page:'Статуя Свободы',opts:['США','Великобритания','Канада','Франция'],a:'США',exp:'Статую подарили США французы к 100-летию независимости. Стоит она на острове близ Нью-Йорка, а в корону ведёт лестница из 354 ступеней.'},
+  600:{page:'Сиднейский оперный театр',opts:['Австралия','Новая Зеландия','Япония','Испания'],a:'Австралия',exp:'Театр на воде строили 14 лет и открыли в 1973 году. Его «паруса» покрыты более чем миллионом белых плиток.'},
+  800:{page:'Тадж-Махал',opts:['Индия','Пакистан','Турция','Иран'],a:'Индия',exp:'Шах Джахан построил Тадж-Махал в память о жене Мумтаз-Махал. Белый мрамор меняет оттенок за день: розовый на рассвете, золотой на закате.'},
+  1000:{page:'Петра (город)',opts:['Иордания','Египет','Марокко','Мексика'],a:'Иордания',exp:'Древний город Петру вырезали прямо в розовых скалах. Европа снова узнала о нём только в 1812 году, хотя город существовал две тысячи лет назад.'}}},
+ {name:'ЧТО ИЗМЕНИЛОСЬ?',diff:true,ico:'🖼️',q:{
+  200:{title:'ПРАЗДНИЧНЫЙ СТОЛ',
+   pos:[[50,30,64],[20,62,44],[80,64,44],[50,78,40],[12,35,40],[85,30,40],[38,45,36],[70,42,36]],
+   left:['🎄','🍰','🥤','🎁','⭐','🕯️','🍪','🔔'],
+   right:['🎄','🍰','🥤','🎁','⭐','🍬',null,'🔔']},
+  400:{title:'НАРЯДНАЯ ЁЛКА',
+   pos:[[50,8,44],[25,30,40],[70,32,40],[50,50,40],[20,58,36],[75,60,36],[45,72,36],[62,45,32]],
+   left:['⭐','🎁','🔔','❄️','🍬','🕯️','🧦','🌟'],
+   right:['🎀','🎁','🔔','❄️','🍬',null,'🧦','🧸']},
+  600:{title:'ЗИМНИЙ ДВОР',
+   pos:[[25,45,52],[70,50,52],[50,25,44],[12,75,36],[85,78,36],[50,72,40],[15,15,36],[80,12,36]],
+   left:['⛄','⛄','🎿','🔔','🕊️','🎄','🧤','❄️'],
+   right:['⛄','🐧','🎿','🍬',null,'🎄','🧤','⛄']},
+  800:{title:'КАМИН И ГОСТИ',
+   pos:[[30,35,56],[70,35,56],[50,12,40],[15,65,40],[80,68,40],[50,68,40],[12,20,36],[85,18,36],[35,85,36],[65,85,36]],
+   left:['🔥','🧦','🕯️','🎁','🍵','🍪','🐈','⏰','📷','🌰'],
+   right:['🔥','🧦','💡','🎁','☕','🍪','🐕','⏰',null,'🍬']},
+  1000:{title:'КАБИНЕТ ДЕДА МОРОЗА',
+   pos:[[50,15,44],[20,40,40],[80,40,40],[50,55,40],[15,75,40],[85,78,40],[35,75,36],[65,75,36],[8,15,36],[92,15,36],[50,88,32],[28,55,32]],
+   left:['📜','✉️','🖋️','🕯️','🎁','🪑','🌍','🔔','⭐','❄️','📚','🐈'],
+   right:['📜','📩','✏️',null,'🎁','🪑','🎄','🔔','🌟','❄️','📚','🐕']}}},
  {name:'ЗАГАДКИ',ico:'🤔',q:{
   200:{t:'Что можно увидеть с закрытыми глазами?',a:'Сон',h:'Это видят все, кто спит ночью'},
   400:{t:'Чем больше берёшь, тем больше становится. Что это?',a:'Яма',h:'Её выкапывают лопатой'},
@@ -368,7 +399,7 @@ function loadWikiImg(page,elId){
  el.classList.remove('hidden');
  function paint(url){
   if(url){
-   el.innerHTML='<img src="'+url+'" alt="Предмет">';
+   el.innerHTML='<img src="'+url+'" alt="Фото">';
   }else{
    el.innerHTML='<div class="imgfallback">📷</div><p style="font-weight:800;color:#b8c0e8;margin:6px">Фото не загрузилось — но вопрос в силе!</p>';
   }
@@ -386,6 +417,36 @@ function loadWikiImg(page,elId){
  };
  x.onerror=function(){IMGC[page]=null;paint(null)};
  x.send();
+}
+/* сцены для «Что изменилось?» */
+function diffCounts(D){
+ var res=[];
+ for(var i=0;i<D.left.length;i++){if(D.left[i]!==D.right[i])res.push(i)}
+ return res;
+}
+function diffPanelsHTML(D,withRings){
+ var idx=diffCounts(D);
+ function panel(items,label,rings){
+  var h='<div class="scenebox"><div class="scenelbl">'+label+'</div>';
+  for(var i=0;i<D.pos.length;i++){
+   var p=D.pos[i];
+   var e=items[i];
+   if(e)h+='<span class="sitem" style="left:'+p[0]+'%;top:'+p[1]+'%;font-size:'+p[2]+'px">'+e+'</span>';
+   if(rings&&idx.indexOf(i)>=0)h+='<span class="ring" style="left:'+p[0]+'%;top:'+p[1]+'%"></span>';
+  }
+  return h+'</div>';
+ }
+ return '<div class="diffwrap">'+panel(D.left,'КАРТИНКА 1',false)+panel(withRings?D.right:D.left,'КАРТИНКА 2',withRings)+'</div>';
+}
+function diffChangeList(D){
+ var idx=diffCounts(D),out=[];
+ for(var k=0;k<idx.length;k++){
+  var i=idx[k];
+  if(D.right[i]===null)out.push('Убрали '+D.left[i]);
+  else if(D.left[i]===null)out.push('Добавили '+D.right[i]);
+  else out.push('Вместо '+D.left[i]+' — '+D.right[i]);
+ }
+ return out;
 }
 function optHtml(text,cls,onclick){
  return '<button class="optbtn'+(cls?' '+cls:'')+'"'+(onclick?' onclick="'+onclick+'"':' disabled')+'>'+text+'</button>';
@@ -527,10 +588,17 @@ function renderAnswer(r){
  $('an-big').textContent=ok?'✓ ВЕРНО!':(r.lastVerdict||'✗ НЕВЕРНО');
  $('an-who').textContent=r.verdictWho?('Отвечал: '+r.verdictWho):'';
  var wrap=$('an-answrap');
- var anImg=$('an-img'),anOpts=$('an-opts');
+ var anImg=$('an-img'),anOpts=$('an-opts'),anDiff=$('an-diff');
  anImg.classList.add('hidden');anImg.innerHTML='';
  anOpts.innerHTML='';
- if(r.curQ&&r.curQ.type==='obj'){
+ anDiff.innerHTML='';
+ if(r.curQ&&r.curQ.type==='diff'){
+  var D=CATS[r.curQ.ci].q[r.curQ.val];
+  var n=diffCounts(D).length;
+  anDiff.innerHTML='<div class="rv-small">ЗДЕСЬ БЫЛИ ОТЛИЧИЯ</div>'+diffPanelsHTML(D,true)+
+   '<div class="rv-small">НАЙТИ НУЖНО БЫЛО: '+n+'</div><div class="difflist">🔍 '+diffChangeList(D).join('<br>🔍 ')+'</div>';
+ }
+ if(r.curQ&&(r.curQ.type==='obj')){
   loadWikiImg(r.curQ.page,'an-img');
   anOpts.innerHTML=(r.curQ.opts||[]).map(function(o,i){
    var cls=o===r.curAnswer?' right':'';
@@ -562,7 +630,7 @@ function renderBoard(r){
  var rows=CATS.map(function(c,ci){
   var cells=VALS.map(function(v){
    var used=r.board&&r.board[ci]&&r.board[ci][String(v)];
-   var cls=used?' used':(c.auction?' auc':(c.obj?' obj':''));
+   var cls=used?' used':(c.auction?' auc':(c.obj?' obj':(c.diff?' dif':'')));
    if(!my)cls+=' locked';
    return '<div class="qval'+cls+'" onclick="pick('+ci+','+v+')">'+(used?'—':v)+'</div>';
   }).join('');
@@ -677,18 +745,24 @@ function renderQuestion(r){
  var q=r.curQ;
  var isAuction=q.type==='auction';
  var isObj=q.type==='obj';
+ var isDiff=q.type==='diff';
  var cat=CATS[q.ci]||{};
+ var D=isDiff?CATS[q.ci].q[q.val]:null;
  var qdef=(CATS[q.ci]&&CATS[q.ci].q&&CATS[q.ci].q[q.val])||{};
  var realHint=qdef.h||q.hint||'';
  $('qs-banner').textContent=(cat.ico||'❄')+' '+(cat.name||'')+' • '+q.val;
- $('qs-tag').textContent=q.val+' БАЛЛОВ'+(isAuction?' • ПОБЕДИТЕЛЬ АУКЦИОНА ИГРАЕТ':(isObj?' • УГАДАЙ ПРЕДМЕТ':''));
- $('qs-text').textContent=q.text||'Посмотри на предмет: для чего он нужен?';
- var imgBox=$('qs-img'),optBox=$('qs-opts');
+ $('qs-tag').textContent=q.val+' БАЛЛОВ'+(isAuction?' • ПОБЕДИТЕЛЬ АУКЦИОНА ИГРАЕТ':(isObj?(q.country?' • В КАКОЙ СТРАНЕ ЭТО?':' • УГАДАЙ ПРЕДМЕТ'):''));
+ $('qs-text').textContent=q.text||(isDiff?('Найди отличия — их '+diffCounts(D).length+'!'):(isObj&&q.country?'В какой стране сделано это фото?':'Посмотри на предмет: для чего он нужен?'));
+ var imgBox=$('qs-img'),optBox=$('qs-opts'),diffBox=$('qs-diff');
  optBox.innerHTML='';
+ diffBox.innerHTML='';
  if(isObj){
   loadWikiImg(q.page,'qs-img');
  }else{
   imgBox.classList.add('hidden');imgBox.innerHTML='';
+ }
+ if(isDiff){
+  diffBox.innerHTML=diffPanelsHTML(D,false);
  }
  var showOpts=isObj&&r.buzzed&&r.open;
  if(showOpts){
@@ -697,17 +771,13 @@ function renderQuestion(r){
    return '<button class="optbtn"'+(mine&&!r.curAnswer?' onclick="answerObj('+i+')"':' disabled')+'>'+esc(o)+'</button>';
   }).join('');
  }
- if(IS_HOST&&!IS_TV&&!isObj){
+ if(IS_HOST&&!IS_TV){
   $('qs-ans').classList.remove('hidden');
-  $('qs-ans').textContent=isAuction?'Слушай ответчика! Время вышло — оцени: ВЕРНО или НЕВЕРНО':'Ответ: '+(q.answer||'');
+  $('qs-ans').textContent=isAuction?'Слушай ответчика! Время вышло — оцени: ВЕРНО или НЕВЕРНО':(isObj?(r.buzzed?'Выбирает '+(pname(r,r.buzzed)||'?')+' — жди!':'Ответ узнает через 20 секунд!'):(isDiff?'Ответчик называет отличия вслух. Оцени: ВЕРНО или НЕВЕРНО!':'Ответ: '+(q.answer||'')));
   $('qs-host-ctrl').classList.remove('hidden');
  }else{
   $('qs-ans').classList.add('hidden');
   $('qs-host-ctrl').classList.add('hidden');
-  if(isObj&&IS_HOST&&!IS_TV){
-   $('qs-ans').classList.remove('hidden');
-   $('qs-ans').textContent=r.buzzed?'Выбирает '+(pname(r,r.buzzed)||'?')+' — жди!':'Ответ узнает через 20 секунд!';
-  }
  }
  if(!isObj){
   if(!isAuction){
@@ -737,7 +807,7 @@ function renderQuestion(r){
  }
  if(IS_TV&&isObj){
   $('qs-whoans').classList.remove('hidden');
-  $('qs-whoans').textContent=r.buzzed?'🎤 ОТВЕЧАЕТ: '+(pname(r,r.buzzed)||'?'):'📷 Кто знает предмет — жми на телефоне!';
+  $('qs-whoans').textContent=r.buzzed?'🎤 ОТВЕЧАЕТ: '+(pname(r,r.buzzed)||'?'):(q.country?'🌍 Кто знает страну — жми на телефоне!':'📷 Кто знает предмет — жми на телефоне!');
  }
  clearInterval(tick);
  tick=setInterval(function(){
@@ -762,7 +832,7 @@ function renderQuestion(r){
    T.classList.toggle('danger',left2<=5);
    T.classList.toggle('slow',left2>0&&left2<=3);
    if(left2>0&&left2<=3&&alarmFor!=='open-'+rr.openAt){alarmFor='open-'+rr.openAt;sndAlarm()}
-   S.textContent=left2>0?(isObj?'Смотри на фото! Жми кнопку, если догадался! Осталось '+left2+' сек':'Жми кнопку, если знаешь! Осталось '+left2+' сек'):(isObj?'Время вышло — узнаем ответ!':'Время вышло — подсказка у всех!');
+   S.textContent=left2>0?(isObj?(q.country?'Смотри на фото! Жми кнопку, если знаешь страну! Осталось '+left2+' сек':'Смотри на фото! Жми кнопку, если догадался! Осталось '+left2+' сек'):(isDiff?'Ищите отличия! Жми кнопку, когда нашёл! Осталось '+left2+' сек':'Жми кнопку, если знаешь! Осталось '+left2+' сек')):(isObj?'Время вышло — узнаем ответ!':(isDiff?'Время вышло — покажем отличия!':'Время вышло — подсказка у всех!'));
   }else{
    var left3=Math.max(0,Math.ceil(((rr.answerUntil||0)-Date.now())/1000));
    T.textContent=left3;
@@ -770,7 +840,7 @@ function renderQuestion(r){
    T.classList.toggle('slow',left3<=3);
    if(left3<=3&&alarmFor!==rr.answerUntil){alarmFor=rr.answerUntil;sndAlarm()}
    var who2=pname(rr,rr.buzzed)||'';
-   S.textContent=isObj?(left3>0?who2+' выбирает вариант! Осталось '+left3+' сек':(rr.curAnswer?'':'⏰ Время вышло!')):(left3>0?'Отвечает '+who2+'. Слушай! Осталось '+left3+' сек — не успеет, минус баллы!':'⏰ Время вышло — минус баллы!');
+   S.textContent=isObj?(left3>0?who2+' выбирает вариант! Осталось '+left3+' сек':(rr.curAnswer?'':'⏰ Время вышло!')):(isDiff?(left3>0?who2+' называет отличия! Осталось '+left3+' сек':'⏰ Время вышло — минус баллы!'):(left3>0?'Отвечает '+who2+'. Слушай! Осталось '+left3+' сек — не успеет, минус баллы!':'⏰ Время вышло — минус баллы!'));
   }
  },250);
 }
@@ -781,10 +851,12 @@ async function pick(ci,val){
  if(r.state!=='board'||(r.board&&r.board[ci]&&r.board[ci][String(val)]))return;
  if(!canPick(r)){toast('Сейчас выбирает не ты — жди!');return}
  var c=CATS[ci].q[val];
- var isAuction=!!c.auction,isObj=!!c.obj;
+ var isAuction=!!c.auction,isObj=!!c.obj,isDiff=!!c.diff;
  var curQ;
  if(isObj){
-  curQ={ci:ci,val:val,page:c.page,opts:c.opts,answer:c.a,exp:c.exp,type:'obj'};
+  curQ={ci:ci,val:val,page:c.page,opts:c.opts,answer:c.a,exp:c.exp,country:!!c.country,type:'obj'};
+ }else if(isDiff){
+  curQ={ci:ci,val:val,type:'diff'};
  }else{
   curQ={ci:ci,val:val,text:c.t,answer:c.a||'',hint:c.h||'',type:isAuction?'auction':'normal'};
  }
@@ -812,14 +884,14 @@ function pressBuzzer(){
   }
  });
 }
-/* выбор варианта в фото-категории: судим автоматически */
+/* выбор варианта в фото-категориях: судим автоматически */
 async function answerObj(i){
  if(!ROOM||!curRoom||curRoom.state!=='question')return;
  var r=curRoom;
  if(r.buzzed!==UID||r.curQ.type!=='obj'||r.curAnswer)return;
  var q=r.curQ;
  var ok=q.opts[i]===q.answer;
- await finishJudge(ok,r.buzzed,q.val,{curAnswer:q.answer,curExp:q.exp,curChoice:i});
+ await finishJudge(ok,r.buzzed,q.val,{curAnswer:q.answer,curExp:q.exp||'',curChoice:i});
 }
 /* общий финал судейства: баллы + серия + огонь + показ ответа */
 async function finishJudge(ok,who,val,extra){
@@ -901,14 +973,14 @@ setInterval(function(){
  if(r.state==='question'&&t==='normal'&&!r.open&&Date.now()>=(r.lockUntil||0)){
   ref.update({open:true,openAt:Date.now()}).catch(function(){});
  }
- if(r.state==='question'&&(t==='normal'||t==='obj')&&!r.buzzed&&r.open&&!r.hintShown&&Date.now()>=(r.openAt||0)+20000){
-  if(t==='obj'){
-   ref.update({state:'answer',curAnswer:r.curQ.answer,curExp:r.curQ.exp||'',curChoice:-1,lastVerdict:'НИКТО НЕ ОТВЕТИЛ',verdictOk:false,verdictWho:'',verdictAt:Date.now(),answerShowUntil:Date.now()+4500,open:false,hintShown:false}).catch(function(){});
+ if(r.state==='question'&&(t==='normal'||t==='obj'||t==='diff')&&!r.buzzed&&r.open&&!r.hintShown&&Date.now()>=(r.openAt||0)+20000){
+  if(t==='obj'||t==='diff'){
+   ref.update({state:'answer',curAnswer:r.curQ.answer||'',curExp:r.curQ.exp||'',curChoice:-1,lastVerdict:'НИКТО НЕ ОТВЕТИЛ',verdictOk:false,verdictWho:'',verdictAt:Date.now(),answerShowUntil:Date.now()+4500,open:false,hintShown:false}).catch(function(){});
   }else{
    ref.update({hintShown:true}).catch(function(){});
   }
  }
- if(IS_HOST&&!IS_TV&&r.state==='question'&&(t==='normal'||t==='obj')&&r.buzzed&&r.answerUntil>0&&Date.now()>=(r.answerUntil||0)){
+ if(IS_HOST&&!IS_TV&&r.state==='question'&&(t==='normal'||t==='obj'||t==='diff')&&r.buzzed&&r.answerUntil>0&&Date.now()>=(r.answerUntil||0)){
   var who=r.buzzed,val=r.curQ.val,name=pname(r,who);
   ref.child('players/'+who).transaction(function(p){
    if(!p)return p;
