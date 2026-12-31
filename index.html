@@ -758,7 +758,6 @@ function renderQuestion(r){
   $('qs-ans').classList.add('hidden');
   $('qs-host-ctrl').classList.add('hidden');
  }
- /* кнопка ЗАНЯТЬ — только игрокам, не ведущему и не телевизору */
  if(!isHostReal&&!isAuction){
   $('qs-player-ctrl').classList.remove('hidden');
   var mine=r.buzzed===UID;
@@ -822,14 +821,16 @@ async function pick(ci,val){
  if(r.state!=='board'||(r.board&&r.board[ci]&&r.board[ci][String(val)]))return;
  if(!canPick(r)){toast('Сейчас выбирает не ты — жди!');return}
  var c=CATS[ci].q[val];
- var isAuction=!!c.auction,isObj=!!c.obj,isDiff=!!c.diff;
+ var isAuction=!!c.auction,isObj=!!c.obj,isCountry=!!c.country&&!c.obj,isDiff=!!c.diff;
  var curQ;
  if(isObj){
   curQ={ci:ci,val:val,type:'obj',text:'',pages:c.page,opts:c.opts,answer:c.a||'',hint:c.h||'',exp:c.exp||''};
+ }else if(isCountry){
+  curQ={ci:ci,val:val,type:'country',text:'',pages:c.page,opts:c.opts,answer:c.a||'',hint:c.h||'',exp:c.exp||''};
  }else if(isDiff){
   curQ={ci:ci,val:val,type:'diff',text:'',answer:'',hint:''};
  }else{
-  curQ={ci:ci,val:val,text:c.t,answer:c.a||'',hint:c.h||'',type:isAuction?'auction':'normal'};
+  curQ={ci:ci,val:val,text:c.t||'',answer:c.a||'',hint:c.h||'',type:isAuction?'auction':'normal'};
  }
  var patch={state:'reveal',curQ:curQ,revealUntil:Date.now()+3000,open:false,lockUntil:0,answerUntil:0,openAt:0,hintShown:false,picker:'',buzzed:'',bids:null,lastVerdict:'',verdictOk:false,verdictWho:'',verdictAt:0,curAnswer:'',curExp:'',curChoice:-1,fire:null};
  patch['board/'+ci+'/'+val]=true;
