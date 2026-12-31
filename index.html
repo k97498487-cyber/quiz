@@ -50,7 +50,6 @@ textarea{width:100%;resize:vertical}
 .catcell .boxwob{display:inline-block;animation:catWobble 1.6s ease-in-out infinite}
 @keyframes catPulse{from{box-shadow:0 0 12px #ff5a6e55}to{box-shadow:0 0 38px #ff5a6ecc,0 0 70px #8d3fe0aa}}
 @keyframes catWobble{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
-.qspacer{background:none;border:0;box-shadow:none}
 .players-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:12px 2px}
 .pcard{flex:1 1 130px;max-width:200px;min-width:120px;background:linear-gradient(135deg,#26336b,#1a2050);border:2px solid var(--pur);border-radius:14px;padding:10px;text-align:center}
 .pcard.picker{border-color:var(--gold);box-shadow:0 0 30px #ffd23e88;animation:pickPulse .8s infinite alternate}
@@ -610,14 +609,12 @@ function importJSON(){
  }catch(e){toast('Не получилось прочитать JSON: '+e.message)}
 }
 /* ===== ИГРА ===== */
-/* цена кота: случайная от 200 до 1000, шаг 50 */
-function rollCatVal(){return 200+50*Math.floor(Math.random()*17)}
 async function createRoom(){
  var n=myName();if(!n)return;
  var code=String(Math.floor(1000+Math.random()*9000));
  try{
   var players={};players[UID]={name:n,score:0,host:true,streak:0};
-  var cat={val:rollCatVal(),state:'closed',claimedBy:'',openedBy:'',effect:'',eico:'',ename:'',ecls:'',esub:'',openingUntil:0,resultUntil:0};
+  var cat={state:'done',val:0,claimedBy:'',openedBy:'',effect:'',eico:'',ename:'',ecls:'',esub:'',openingUntil:0,resultUntil:0};
   await db.ref('rooms/'+code).set({code:code,hostId:UID,state:'lobby',turnMode:'host',picker:'',buzzed:'',open:false,lockUntil:0,answerUntil:0,openAt:0,hintShown:false,round:1,board:{},curQ:null,revealUntil:0,answerShowUntil:0,curAnswer:'',curExp:'',curChoice:-1,bids:null,fire:null,failed:null,cat:cat,players:players});
   watch(code);
  }catch(e){dbStatus('✗ НЕ СМОГ СОЗДАТЬ КОМНАТУ: '+((e&&e.code)||e.message),false)}
@@ -666,7 +663,7 @@ function render(r){
  if(r.state==='reveal'){show('s-reveal');renderReveal(r);return}
  if(r.state==='answer'){show('s-answer');renderAnswer(r);return}
  if(r.state==='auction'){show('s-auction');renderAuction(r);return}
- if(r.state==='board'){show('s-board');renderBoard(r);showCatOverlay(r);return}
+ if(r.state==='board'){show('s-board');renderBoard(r);return}
  showCatOverlay(null);
  if(r.state==='question'){show('s-question');renderQuestion(r)}
 }
@@ -683,7 +680,10 @@ function galleryHTML(list){
  list.forEach(function(im,k){h+='<div class="imglabel">ФОТО '+(k+1)+' ИЗ '+list.length+'</div><img src="'+im+'" alt="Фото">';});
  return h;
 }
-function renderReveal(r){var q=r.curQ;var cat=CATS[q.ci]||{name:'',ico:''};$('rv-small').textContent='❄ РАУНД '+(r.round||1)+' ИЗ 3 ❄';$('rv-cat').textContent=(cat.ico||'')+' '+(cat.name||'');$('rv-val').textContent=q.v}
+function renderReveal(r){
+ var q=r.curQ;
+ if(q.type==='cat'){$('rv-small').textContent='❄ РАУНД '+(r.round||1)+' ИЗ 3 ❄';$('rv-cat').textContent='🎁 КОТ В МЕШКЕ';$('rv-val').textContent=q.v;return}
+ var cat=CATS[q.ci]||{name:'',ico:''};$('rv-small').textContent='❄ РАУНД '+(r.round||1)+' ИЗ 3 ❄';$('rv-cat').textContent=(cat.ico||'')+' '+(cat.name||'');$('rv-val').textContent=q.v}
 function renderAnswer(r){
  var ok=r.verdictOk;
  var box=$('an-verdict');box.classList.toggle('ok',!!ok);box.classList.toggle('no',!ok);
@@ -724,13 +724,13 @@ function renderBoard(r){
   }).join('');
   return '<div class="qrow"><div class="qcat">'+(c.ico||'')+'<br>'+(c.name||'')+'</div>'+cells+'</div>';
  }).join('');
- /* строка КОТА В МЕШКЕ: вскрывается только кликом игрока */
- if(r.cat){
-  var cUsed=r.cat.state!=='closed';
-  rows+='<div class="qrow"><div class="qcat">🎁<br>КОТ В МЕШКЕ</div>'+
-   '<div class="qval catcell'+(cUsed?' used':'')+'" onclick="openCat()">'+(cUsed?'—':('<span class="boxwob">📦</span> '+r.cat.val))+'</div>'+
-   '<div class="qspacer"></div><div class="qspacer"></div><div class="qspacer"></div><div class="qspacer"></div></div>';
- }
+ /* строка КОТА В МЕШКЕ — под всеми клетками, по одной коробке на каждую цену */
+ var catUsed=r.board&&r.board.cat?r.board.cat:{};
+ rows+='<div class="qrow"><div class="qcat">🎁<br>КОТ В МЕШКЕ</div>'+
+  [200,400,600,800,1000].map(function(v){
+   var u=!!catUsed[v];
+   return '<div class="qval catcell'+(u?' used':'')+'" onclick="pickCat('+v+')">'+(u?'—':'<span class="boxwob">📦</span> '+v)+'</div>';
+  }).join('')+'</div>';
  $('bd-table').innerHTML='<div class="qrow"><div class="qcat" style="border:0;background:none"></div>'+CATS.map(function(c){return '<div class="qcat">'+(c.ico||'')+'</div>'}).join('')+'</div>'+rows;
  var santaGlow=r.cat&&r.cat.state==='result'&&r.cat.effect==='santa';
  $('bd-players').innerHTML=realPlayers(r).map(function(p){return pCard(p,r,santaGlow)}).join('');
@@ -791,7 +791,7 @@ async function startAuction(){
 }
 function renderQuestion(r){
  var q=r.curQ;
- var isAuction=q.type==='auction',isEmoji=q.type==='emoji',isPhoto=q.type==='photo',isDiff=q.type==='diff';
+ var isAuction=q.type==='auction',isEmoji=q.type==='emoji',isPhoto=q.type==='photo',isDiff=q.type==='diff',isCat=q.type==='cat';
  var qOpts=optsOf(q);
  var hasOpts=qOpts.length>=2&&(isEmoji||isPhoto||q.type==='normal');
  var isPick=isEmoji||isPhoto||hasOpts;
@@ -799,12 +799,21 @@ function renderQuestion(r){
  var D=isDiff&&cat?qByV(cat,q.v):null;
  var realHint=q.hint||'';
  var failed=r.failed||{};
- $('qs-banner').textContent=(cat.ico||'❄')+' '+(cat.name||'')+' • '+q.v;
- $('qs-tag').textContent=q.v+' БАЛЛОВ'+(isAuction?' • ПОБЕДИТЕЛЬ АУКЦИОНА ИГРАЕТ':(isEmoji?' • '+((cat.ask||'Что спряталось?').toUpperCase()):(isPhoto?' • '+((cat.ask||'Угадай!').toUpperCase()):(hasOpts?' • ВЫБЕРИ ВАРИАНТ':''))));
- $('qs-text').textContent=isEmoji?(cat.ask||'Что это?'):(q.text||(isPhoto?(cat.ask||'Что это?'):(isDiff?(D?(D.title+' — найди отличия: их '+diffCounts(D).length+'!'):'Найди отличия!'):'')));
+ var myFrozen=!!((r.players||{})[UID]||{}).frozen;
+ if(isCat){
+  $('qs-banner').textContent='🎁 КОТ В МЕШКЕ • '+q.v;
+  $('qs-tag').textContent='ЦЕНА: '+q.v+' БАЛЛОВ • ПЕРВЫЙ НАЖАВШИЙ ВСКРОЕТ КОРОБКУ';
+  $('qs-text').textContent='Кто первым нажмёт «ЗАНЯТЬ!» — заплатит '+q.v+' баллов и откроет коробку. Что внутри — сюрприз!';
+ }else{
+  $('qs-banner').textContent=(cat.ico||'❄')+' '+(cat.name||'')+' • '+q.v;
+  $('qs-tag').textContent=q.v+' БАЛЛОВ'+(isAuction?' • ПОБЕДИТЕЛЬ АУКЦИОНА ИГРАЕТ':(isEmoji?' • '+((cat.ask||'Что спряталось?').toUpperCase()):(isPhoto?' • '+((cat.ask||'Угадай!').toUpperCase()):(hasOpts?' • ВЫБЕРИ ВАРИАНТ':''))));
+  $('qs-text').textContent=isEmoji?(cat.ask||'Что это?'):(q.text||(isPhoto?(cat.ask||'Что это?'):(isDiff?(D?(D.title+' — найди отличия: их '+diffCounts(D).length+'!'):'Найди отличия!'):'')));
+ }
  var emoBox=$('qs-emo'),imgBox=$('qs-img'),optBox=$('qs-opts'),diffBox=$('qs-diff');
  optBox.innerHTML='';diffBox.innerHTML='';
- if(isEmoji&&q.e){emoBox.classList.remove('hidden');emoBox.textContent=q.e}else{emoBox.classList.add('hidden');emoBox.innerHTML=''}
+ if(isCat){emoBox.classList.remove('hidden');emoBox.textContent='📦'}
+ else if(isEmoji&&q.e){emoBox.classList.remove('hidden');emoBox.textContent=q.e}
+ else{emoBox.classList.add('hidden');emoBox.innerHTML=''}
  if(q.imgs&&q.imgs.length){imgBox.classList.remove('hidden');imgBox.innerHTML=galleryHTML(q.imgs)}
  else{imgBox.classList.add('hidden');imgBox.innerHTML=''}
  if(isDiff&&D)diffBox.innerHTML=diffPanelsHTML(D,false);
@@ -819,20 +828,21 @@ function renderQuestion(r){
  if(isHostReal){
   $('qs-ans').classList.remove('hidden');
   if(isAuction){$('qs-ans').textContent='Слушай ответчика! Время вышло — оцени: ВЕРНО или НЕВЕРНО'}
+  else if(isCat){$('qs-ans').textContent=(r.buzzed?'Нажал '+(pname(r,r.buzzed)||'?')+' — коробка открывается!':'Ждём, кто первым нажмёт кнопку!')}
   else if(isPick){$('qs-ans').textContent=(r.buzzed?'Выбирает '+(pname(r,r.buzzed)||'?')+' — жди! • ':'')+'Ответ: '+(q.answer||'')}
   else if(isDiff){$('qs-ans').textContent=(r.buzzed?'Отвечает '+(pname(r,r.buzzed)||'?')+'. • ':'')+'Отличия: '+(D?diffChangeList(D).join('; '):'')}
   else{$('qs-ans').textContent='Ответ: '+(q.answer||'')}
-  $('qs-host-ctrl').classList.remove('hidden');
+  $('qs-host-ctrl').classList.toggle('hidden',!!isCat);
+  if(isCat)$('qs-host-ctrl').classList.add('hidden');
  }else{$('qs-ans').classList.add('hidden');$('qs-host-ctrl').classList.add('hidden')}
  if(!isHostReal&&!isAuction){
   $('qs-player-ctrl').classList.remove('hidden');
   var mine=r.buzzed===UID;
   var iFailed=!!failed[UID];
-  var iFrozen=!!((r.players||{})[UID]||{}).frozen;
-  var buzzText=iFailed?'Ты уже ошибся — теперь ждём других!':(iFrozen?'❄️ Ты заморожен — пропускаешь этот вопрос!':'');
-  $('qs-player-ctrl').innerHTML='<button id="buzzer" onclick="pressBuzzer()"'+((r.buzzed||!r.open||iFailed||iFrozen)?' disabled':'')+'>ЗАНЯТЬ!</button>'+(mine?'<p style="color:#7dff9a">Ты первый! '+(hasOpts?'Выбирай вариант!':'Отвечай вслух!')+'</p>':(buzzText?'<p style="color:#ff8a9a">'+buzzText+'</p>':''));
+  var buzzText=iFailed?'Ты уже ошибся — теперь ждём других!':(myFrozen?'❄️ Ты заморожен — пропускаешь этот вопрос!':'');
+  $('qs-player-ctrl').innerHTML='<button id="buzzer" onclick="pressBuzzer()"'+((r.buzzed||!r.open||iFailed||myFrozen)?' disabled':'')+'>'+(isCat?'ВСКРЫТЬ КОРОБКУ!':'ЗАНЯТЬ!')+'</button>'+(mine?'<p style="color:#7dff9a">Ты первый! '+(isCat?'Коробка открывается...':(hasOpts?'Выбирай вариант!':'Отвечай вслух!'))+'</p>':(buzzText?'<p style="color:#ff8a9a">'+buzzText+'</p>':''));
  }else{$('qs-player-ctrl').classList.add('hidden');$('qs-player-ctrl').innerHTML=''}
- if(realHint&&r.hintShown){$('qs-hint').classList.remove('hidden');$('qs-hint').textContent='💡 '+realHint}else{$('qs-hint').classList.add('hidden')}
+ if(realHint&&r.hintShown&&!isCat){$('qs-hint').classList.remove('hidden');$('qs-hint').textContent='💡 '+realHint}else{$('qs-hint').classList.add('hidden')}
  if(IS_TV){
   if(r.buzzed){$('qs-free').classList.add('hidden');$('qs-whoans').classList.remove('hidden');$('qs-whoans').textContent='🎤 ОТВЕЧАЕТ: '+(pname(r,r.buzzed)||'?')}
   else{$('qs-whoans').classList.add('hidden');$('qs-free').classList.remove('hidden')}
@@ -841,8 +851,8 @@ function renderQuestion(r){
  tick=setInterval(function(){
   var rr=curRoom;if(!rr)return;
   var T=$('qs-timer'),S=$('qs-status'),B=$('buzzer');
-  var myFrozen=!!((rr.players||{})[UID]||{}).frozen;
-  if(B)B.disabled=!!rr.buzzed||!rr.open||!!((rr.failed||{})[UID])||myFrozen;
+  var mFr=!!((rr.players||{})[UID]||{}).frozen;
+  if(B)B.disabled=!!rr.buzzed||!rr.open||!!((rr.failed||{})[UID])||mFr;
   if(isAuction){
    if(rr.buzzed){
     var left=Math.max(0,Math.ceil(((rr.answerUntil||0)-Date.now())/1000));
@@ -852,6 +862,13 @@ function renderQuestion(r){
     S.textContent=left>0?'Отвечает '+who+'. Называет вслух! Осталось '+left+' сек':'⏰ ВРЕМЯ ВЫШЛО! Ведущий оценивает';
     if(IS_TV)$('qs-whoans').textContent='🎤 ОТВЕЧАЕТ: '+who;
    }else S.textContent='Ждём ставок...';
+  }else if(isCat){
+   if(rr.buzzed){S.textContent='Коробка открывается...'}
+   else{
+    var leftC=Math.max(0,Math.ceil(((rr.openAt||0)+20000-Date.now())/1000));
+    T.textContent=leftC||'🎁';T.classList.toggle('danger',leftC<=5);
+    S.textContent=leftC>0?'Кто нажмёт кнопку — вскроет коробку! Осталось '+leftC+' сек':'Время вышло — коробка уезжает обратно!';
+   }
   }else if(!rr.buzzed){
    var left2=Math.max(0,Math.ceil(((rr.openAt||0)+20000-Date.now())/1000));
    T.textContent=left2||'💡';T.classList.toggle('danger',left2<=5);T.classList.toggle('slow',left2>0&&left2<=3);
@@ -881,31 +898,29 @@ function rollEffect(){
  for(var i=0;i<CAT_EFF.length;i++){acc+=CAT_EFF[i].w;if(x<acc)return CAT_EFF[i]}
  return CAT_EFF[0];
 }
-/* кот вскрывается ТОЛЬКО кликом игрока: ведущий и телевизор не могут */
-async function openCat(){
- if(!ROOM||!curRoom||IS_TV)return;
- if(IS_HOST&&!IS_TV){toast('🎁 Кота открывают игроки — жми, только если ты игрок!');return}
- var r=curRoom;
- if(r.state!=='board'){toast('Кота открывают только с табло!');return}
- var cat=r.cat;
- if(!cat||cat.state!=='closed'){toast('Кота уже вскрыли!');return}
- var val=cat.val;
- var ref=db.ref('rooms/'+ROOM);
- ref.child('cat/claimedBy').transaction(function(cur){
-  if(!curRoom||curRoom.state!=='board')return;
-  var c=curRoom.cat;
-  if(!c||c.state!=='closed'||cur)return;
-  return UID;
- },async function(err,committed){
-  if(err){dbStatus('✗ ОШИБКА ВСКРЫТИЯ: '+((err&&err.code)||''),false);return}
-  if(!committed){toast('Кто-то опередил тебя с котом!');return}
-  await ref.child('players/'+UID+'/score').transaction(function(v){return (v||0)-val});
-  await ref.update(cleanPatch({cat:{val:val,state:'opening',claimedBy:UID,openedBy:UID,effect:'',eico:'',ename:'',ecls:'',esub:'',openingUntil:Date.now()+2000,resultUntil:0}}));
-  sndAlarm();
-  toast('🎁 Ты вскрыл кота за '+val+'! Открываем...');
- });
+/* ведущий (или выбирающий игрок) кликает клетку кота — как обычный вопрос */
+async function pickCat(v){
+ if(!ROOM||!curRoom)return;
+ var ref=db.ref('rooms/'+ROOM),r=curRoom;
+ if(r.state!=='board')return;
+ if(r.board&&r.board.cat&&r.board.cat[v])return;
+ if(!canPick(r)){toast('Выбирает '+(r.picker?pname(r,r.picker):'ведущий')+' — скажи вслух, какой кот хочешь!');return}
+ var patch={state:'reveal',curQ:{ci:-1,v:v,type:'cat'},revealUntil:Date.now()+3000,open:false,lockUntil:0,answerUntil:0,openAt:0,hintShown:false,picker:'',buzzed:'',bids:null,failed:null,lastVerdict:'',verdictOk:false,verdictWho:'',verdictAt:0,curAnswer:'',curExp:'',curChoice:-1,fire:null};
+ patch=cleanPatch(patch);
+ try{await ref.update(patch);toast('🎁 КОТ В МЕШКЕ • '+v+' — ВЫБРАНО!')}catch(e){dbStatus('✗ ОШИБКА ВЫБОРА: '+((e&&e.code)||e.message),false)}
 }
-/* эффект применяет открывший; транзакция не даёт применить эффект дважды */
+/* первый нажавший платит цену и запускает вскрытие */
+async function catOpenNow(){
+ var r=curRoom;if(!r||!r.curQ||r.curQ.type!=='cat')return;
+ var ref=db.ref('rooms/'+ROOM),v=r.curQ.v;
+ var upd={};
+ upd['board/cat/'+v]=true;
+ await ref.child('players/'+UID+'/score').transaction(function(x){return (x||0)-v});
+ await ref.update(cleanPatch({cat:{val:v,state:'opening',claimedBy:UID,openedBy:UID,effect:'',eico:'',ename:'',ecls:'',esub:'',openingUntil:Date.now()+2000,resultUntil:0}}));
+ sndAlarm();
+ toast('🎁 Ты вскрыл кота за '+v+'! Открываем...');
+}
+/* эффект применяет открывший; транзакция не даёт применить дважды */
 async function resolveCat(){
  var r=curRoom,cat=r.cat;
  if(!cat||cat.state!=='opening')return;
@@ -914,18 +929,16 @@ async function resolveCat(){
  await ref.child('cat/state').transaction(function(cur){
   if(cur==='opening'){claimed=true;return 'result'}
   return;
- },function(err,committed){
-  if(!committed)claimed=false;
- });
+ },function(err,committed){if(!committed)claimed=false});
  if(!claimed)return;
  var eff=rollEffect(),val=cat.val,who=cat.claimedBy;
  if(eff.id==='catch'||eff.id==='boom'){
   var sign=eff.id==='catch'?1:-1;
-  await ref.child('players/'+who+'/score').transaction(function(v){return (v||0)+sign*val});
+  await ref.child('players/'+who+'/score').transaction(function(x){return (x||0)+sign*val});
  }else if(eff.id==='santa'){
   var ps=realPlayers(r);
   for(var i=0;i<ps.length;i++){
-   (function(pid){ref.child('players/'+pid+'/score').transaction(function(v){return (v||0)+50}).catch(function(){})})(ps[i].id);
+   (function(pid){ref.child('players/'+pid+'/score').transaction(function(x){return (x||0)+50}).catch(function(){})})(ps[i].id);
   }
  }else if(eff.id==='frost'){
   await ref.child('players/'+who+'/frozen').set(true);
@@ -937,7 +950,7 @@ async function resolveCat(){
 /* оверлей: 2 сек тряска → результат 5 сек */
 function showCatOverlay(r){
  var ov=$('cat-ov'),inner=$('cat-inner');
- var show=r&&r.cat&&(r.cat.state==='opening'||r.cat.state==='result')&&r.state==='board';
+ var show=r&&r.cat&&(r.cat.state==='opening'||r.cat.state==='result');
  if(!show){ov.classList.add('hidden');inner.innerHTML='';return}
  var cat=r.cat;
  ov.classList.remove('hidden');
@@ -989,7 +1002,15 @@ function pressBuzzer(){
   return UID;
  },function(err,committed){
   if(err)dbStatus('✗ ОШИБКА КНОПКИ: '+((err&&err.code)||''),false);
-  if(committed){ref.update({answerUntil:Date.now()+20000});tone(1200,.12,'sine',.2);toast('Ты первый! Отвечай — 20 секунд!')}
+  if(committed){
+   ref.update({answerUntil:Date.now()+20000});
+   tone(1200,.12,'sine',.2);
+   if(curRoom.curQ&&curRoom.curQ.type==='cat'){
+    catOpenNow().catch(function(e){dbStatus('✗ ОШИБКА ВСКРЫТИЯ: '+((e&&e.code)||e.message),false)});
+   }else{
+    toast('Ты первый! Отвечай — 20 секунд!');
+   }
+  }
  });
 }
 async function pick(ci,v){
@@ -1021,7 +1042,7 @@ async function wrongAnswer(who,val){
  var name=pname(r,who);
  sndFail();
  await ref.child('players/'+who).transaction(function(p){if(!p)return p;p.streak=0;return p});
- await ref.child('players/'+who+'/score').transaction(function(v){return (v||0)-val});
+ await ref.child('players/'+who+'/score').transaction(function(x){return (x||0)-val});
  var upd={buzzed:'',answerUntil:0,openAt:Date.now(),lastVerdict:'НЕВЕРНО',verdictOk:false,verdictWho:name,verdictAt:Date.now()};
  upd['failed/'+who]=true;
  await ref.update(cleanPatch(upd));
@@ -1047,7 +1068,7 @@ async function finishJudge(ok,who,val,extra){
   var st=snap.val().streak||0;
   if(ok&&(st===5||st===10||st===15||st===20))db.ref('rooms/'+ROOM+'/fire').set({who:who,name:name,count:st,at:Date.now()}).catch(function(){});
  });
- await ref.child('players/'+who+'/score').transaction(function(v){return (v||0)+(ok?val:-val)});
+ await ref.child('players/'+who+'/score').transaction(function(x){return (x||0)+(ok?val:-val)});
  await ref.update(cleanPatch({state:'answer',curAnswer:(extra&&extra.curAnswer)||r.curQ.answer||'',curExp:(extra&&extra.curExp)||'',curChoice:(extra&&extra.curChoice!==undefined)?extra.curChoice:-1,lastVerdict:ok?'ВЕРНО':'НЕВЕРНО',verdictOk:ok,verdictWho:name,verdictAt:Date.now(),answerShowUntil:Date.now()+5000,buzzed:'',open:false,lockUntil:0,openAt:0,hintShown:false,failed:null}));
 }
 async function judge(ok){
@@ -1086,19 +1107,23 @@ setInterval(function(){
  if(!ROOM||!curRoom)return;
  var r=curRoom,ref=db.ref('rooms/'+ROOM);
  var t=r.curQ?r.curQ.type:'';
- if(r.state==='board'&&r.cat){
+ /* КОТ: тряска 2 сек → результат 5 сек → обратно на табло */
+ if(r.cat){
   var c=r.cat;
-  /* тряска кончилась — эффект применяет открывший (или ведущий, если открывший вышел) */
   if(c.state==='opening'&&Date.now()>=(c.openingUntil||0)){
    if(c.claimedBy===UID&&!IS_TV)resolveCat().catch(function(){});
    else if(IS_HOST&&!IS_TV)resolveCat().catch(function(){});
   }
   if(c.state==='result'&&Date.now()>=(c.resultUntil||0)){
-   if(IS_HOST&&!IS_TV)ref.child('cat').update(cleanPatch({state:'done',openingUntil:0,resultUntil:0})).catch(function(){});
+   if(IS_HOST&&!IS_TV)ref.update({state:'board',curQ:null,buzzed:'',open:false,picker:'',bids:null,failed:null,cat:{state:'done',val:0,claimedBy:'',openedBy:'',effect:'',eico:'',ename:'',ecls:'',esub:'',openingUntil:0,resultUntil:0}}).catch(function(){});
   }
  }
  if(r.state==='reveal'&&Date.now()>=(r.revealUntil||0)){
-  if(IS_HOST&&!IS_TV){if(t==='auction')ref.update({state:'auction'}).catch(function(){});else ref.update({state:'question',open:false,lockUntil:Date.now()+7000,openAt:0,answerUntil:0,hintShown:false,failed:null}).catch(function(){})}
+  if(IS_HOST&&!IS_TV){
+   if(t==='auction')ref.update({state:'auction'}).catch(function(){});
+   else if(t==='cat')ref.update({state:'question',open:true,openAt:Date.now(),lockUntil:0,answerUntil:0,hintShown:false,failed:null}).catch(function(){});
+   else ref.update({state:'question',open:false,lockUntil:Date.now()+7000,openAt:0,answerUntil:0,hintShown:false,failed:null}).catch(function(){});
+  }
   return;
  }
  if(r.state==='answer'&&Date.now()>=(r.answerShowUntil||0)){
@@ -1109,20 +1134,22 @@ setInterval(function(){
   return;
  }
  if(r.state==='question'&&t==='normal'&&!r.open&&Date.now()>=(r.lockUntil||0))ref.update({open:true,openAt:Date.now()}).catch(function(){});
- if(r.state==='question'&&(t==='normal'||t==='emoji'||t==='photo'||t==='diff')&&!r.buzzed&&r.open&&!r.hintShown&&Date.now()>=(r.openAt||0)+20000){
-  if(t==='emoji'||t==='photo'||t==='diff')ref.update(cleanPatch({state:'answer',curAnswer:r.curQ.answer||'',curExp:r.curQ.exp||'',curChoice:-1,lastVerdict:'НИКТО НЕ ОТВЕТИЛ',verdictOk:false,verdictWho:'',verdictAt:Date.now(),answerShowUntil:Date.now()+4500,open:false,hintShown:false,failed:null})).catch(function(){});
+ if(r.state==='question'&&(t==='normal'||t==='emoji'||t==='photo'||t==='diff'||t==='cat')&&!r.buzzed&&r.open&&!r.hintShown&&Date.now()>=(r.openAt||0)+20000){
+  if(t==='cat')ref.update(cleanPatch({state:'answer',curAnswer:'',curExp:'',curChoice:-1,lastVerdict:'НИКТО НЕ РИСКНУЛ',verdictOk:false,verdictWho:'',verdictAt:Date.now(),answerShowUntil:Date.now()+3500,open:false,hintShown:false,failed:null})).catch(function(){});
+  else if(t==='emoji'||t==='photo'||t==='diff')ref.update(cleanPatch({state:'answer',curAnswer:r.curQ.answer||'',curExp:r.curQ.exp||'',curChoice:-1,lastVerdict:'НИКТО НЕ ОТВЕТИЛ',verdictOk:false,verdictWho:'',verdictAt:Date.now(),answerShowUntil:Date.now()+4500,open:false,hintShown:false,failed:null})).catch(function(){});
   else ref.update({hintShown:true}).catch(function(){});
  }
  if(IS_HOST&&!IS_TV&&r.state==='question'&&(t==='normal'||t==='emoji'||t==='photo'||t==='diff')&&r.buzzed&&r.answerUntil>0&&Date.now()>=(r.answerUntil||0)){
   wrongAnswer(r.buzzed,r.curQ.v).catch(function(){});
  }
 },500);
-/* конец раунда: все клетки разобраны */
+/* конец раунда: все клетки разобраны (включая котов) */
 setInterval(function(){
  if(!ROOM||!curRoom||curRoom.state!=='board')return;
  var r=curRoom,used=0;
  CATS.forEach(function(c,ci){(c.qs||[]).forEach(function(q){if(r.board&&r.board[ci]&&r.board[ci][String(q.v)])used++})});
- if(used>=totalQs()){
+ if(r.board&&r.board.cat)[200,400,600,800,1000].forEach(function(v){if(r.board.cat[v])used++});
+ if(used>=totalQs()+5){
   var round=r.round||1;
   if(round<3)db.ref('rooms/'+ROOM).update({round:round+1,board:{},curQ:null,picker:''}).then(function(){toast('🎉 РАУНД '+(round+1)+'! Счёт сохранён!')}).catch(function(){});
   else db.ref('rooms/'+ROOM).update({state:'end'});
