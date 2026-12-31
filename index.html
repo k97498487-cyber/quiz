@@ -46,6 +46,11 @@ textarea{width:100%;resize:vertical}
 .qval.emo{border-color:#c77dff;background:linear-gradient(180deg,#3a1e5f,#2a1547);color:#e0c8ff}
 .qval.pho{border-color:#7dff9a;background:linear-gradient(180deg,#1e4f2e,#153822);color:#c8ffd8}
 .qval.dif{border-color:#5ee0c8;background:linear-gradient(180deg,#1e4f44,#154738);color:#c8ffe8}
+.catcell{background:linear-gradient(135deg,#e03a8c,#8d3fe0);border:2px solid #ff8ad0;color:#fff;box-shadow:0 0 22px #ff5a6e88;animation:catPulse 1s infinite alternate}
+.catcell .boxwob{display:inline-block;animation:catWobble 1.6s ease-in-out infinite}
+@keyframes catPulse{from{box-shadow:0 0 12px #ff5a6e55}to{box-shadow:0 0 38px #ff5a6ecc,0 0 70px #8d3fe0aa}}
+@keyframes catWobble{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.qspacer{background:none;border:0;box-shadow:none}
 .players-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:12px 2px}
 .pcard{flex:1 1 130px;max-width:200px;min-width:120px;background:linear-gradient(135deg,#26336b,#1a2050);border:2px solid var(--pur);border-radius:14px;padding:10px;text-align:center}
 .pcard.picker{border-color:var(--gold);box-shadow:0 0 30px #ffd23e88;animation:pickPulse .8s infinite alternate}
@@ -58,6 +63,7 @@ textarea{width:100%;resize:vertical}
 .pcard small{color:#b8c0e8;font-size:10px}
 .pcard.winner{border-color:var(--gold);box-shadow:0 0 50px #ffd23e99}
 .pcard .streak{color:#ff8a4a;font-size:11px;font-weight:900}
+.pcard.gilded{border-color:var(--gold);box-shadow:0 0 30px #ffd23e88;animation:pickPulse .6s infinite alternate}
 .adjrow{display:flex;gap:4px;justify-content:center;margin-top:6px}
 .adjrow button{padding:5px 10px;font-size:13px;border-radius:8px}
 #buzzer{width:min(78vw,300px);aspect-ratio:1;border-radius:50%;font-size:30px;background:radial-gradient(circle at 40% 30%,#ff9a6b,#e0361e 60%,#8a1408);border:6px solid #5a0e04;box-shadow:0 8px 0 #5a0e04,0 0 50px #e0361e66}
@@ -114,6 +120,26 @@ textarea{width:100%;resize:vertical}
 @keyframes fireFall{to{transform:translateY(115vh) rotate(540deg);opacity:.2}}
 #end-confetti{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
 .cfp{position:absolute;top:-40px;animation:fireFall linear forwards}
+/* ===== КОТ В МЕШКЕ ===== */
+#cat-ov{position:fixed;inset:0;z-index:92;background:#0a0f24f2;display:grid;place-items:center;text-align:center;overflow:hidden}
+.catbox-big{font-size:clamp(120px,30vw,280px);line-height:1;animation:catShake .3s linear infinite;filter:drop-shadow(0 0 40px #ff5a6e88)}
+@keyframes catShake{0%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}100%{transform:rotate(-6deg)}}
+.catopen{animation:catOpen .5s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes catOpen{from{transform:scale(1)}to{transform:scale(1.35) translateY(-14px);opacity:0}}
+.catmsg{font-size:clamp(24px,6vw,48px);color:var(--ice);margin-top:10px}
+.catplate{max-width:640px;margin:0 auto;border-radius:20px;padding:30px 24px;animation:rvIn .7s cubic-bezier(.2,1.4,.4,1)}
+.catplate .ci{font-size:clamp(50px,12vw,100px)}
+.catplate .cn{font-size:clamp(26px,6vw,54px);letter-spacing:2px}
+.catplate .cv{font-size:clamp(40px,10vw,90px)}
+.catplate .cs{margin-top:8px;color:#b8c0e8}
+.catplate.ok{background:#0f2a16;border:4px solid #5ecb63}.catplate.ok .cn,.catplate.ok .cv{color:#7dff9a;text-shadow:0 0 26px #5ecb6688}
+.catplate.snow{background:#0f1e33;border:4px solid #9fe8ff}.catplate.snow .cn,.catplate.snow .cv{color:#9fe8ff}
+.catplate.boom{background:#2a0f16;border:4px solid #ff5a6e}.catplate.boom .cn,.catplate.boom .cv{color:#ff8a9a;text-shadow:0 0 26px #ff5a6e88}
+.catplate.santa{background:#2a2210;border:4px solid #ffd23e}.catplate.santa .cn,.catplate.santa .cv{color:#ffd23e;text-shadow:0 0 26px #ffd23e88}
+.catplate.ice{background:#0e2438;border:4px solid #6ecbff}.catplate.ice .cn,.catplate.ice .cv{color:#6ecbff}
+body.shaking{animation:bodyShake .35s linear infinite}
+@keyframes bodyShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-4px)}75%{transform:translate(-3px,-3px)}}
+.cat-part{position:absolute;top:-40px;animation:fireFall linear forwards}
 .link-box{background:#1e2a55;border:2px solid #3d4f9a;border-radius:12px;padding:10px;word-break:break-all;font-size:13px}
 .qr{background:#fff;border-radius:14px;padding:10px;display:inline-block}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#141a33f0;border:2px solid var(--pur);border-radius:12px;padding:10px 18px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw;text-align:center;font-size:18px}
@@ -141,6 +167,7 @@ textarea{width:100%;resize:vertical}
 <div id="snow"></div>
 <div class="garland"><span>🔔</span><span>🎁</span><span>❄️</span><span>🕯️</span><span>🍬</span><span>⛄</span><span>🔔</span><span>🎁</span><span>❄️</span><span>🍬</span><span>🕯️</span><span>⛄</span></div>
 <div id="fire-ov" class="hidden"><div class="fire-text" id="fire-text"></div><div id="fire-box"></div></div>
+<div id="cat-ov" class="hidden"><div id="cat-inner"></div></div>
 <div id="end-confetti"></div>
 <div id="dbstatus" class="hidden"></div>
 <div class="wrap">
@@ -360,7 +387,6 @@ db.ref('config/cats').on('value',function(s){
 });
 function totalQs(){var n=0;CATS.forEach(function(c){n+=(c.qs||[]).length});return n}
 function qByV(c,v){for(var i=0;i<(c.qs||[]).length;i++)if((c.qs[i].v|0)===v)return c.qs[i];return null}
-/* все фото вопроса: новые в imgs, старые одиночные — в img */
 function imgsOf(q){return (q.imgs&&q.imgs.length)?q.imgs:(q.img?[q.img]:[])}
 function optsOf(q){return (q.opts||[]).map(function(x){return String(x||'').trim()}).filter(function(x){return x})}
 function diffCounts(D){var res=[];for(var i=0;i<D.left.length;i++){if(D.left[i]!==D.right[i])res.push(i)}return res}
@@ -440,7 +466,6 @@ function collectOpts(qi){
  Array.prototype.forEach.call(box.getElementsByClassName('optinput'),function(inp){res.push(inp.value.trim())});
  return res.filter(function(x){return x});
 }
-/* блок фото — одинаковый для всех типов вопросов */
 function photoBlock(i,qi,q){
  var imgs=imgsOf(q);
  var h='<label>Фото (можно несколько — игроки увидят все подряд)</label><div style="display:flex;gap:6px;flex-wrap:wrap">';
@@ -461,7 +486,7 @@ function editCat(i){
   h+='<div class="aq" id="aq'+qi+'"><div class="adm-grid"><div><label>Баллы</label><input id="aq'+qi+'-v" type="number" value="'+(q.v||100)+'" style="width:110px"></div></div>';
   if(c.type==='normal'){
    h+='<label>Текст вопроса</label><textarea id="aq'+qi+'-t" rows="2">'+esc(q.t||'')+'</textarea>';
-   h+='<label>Варианты ответа (необязательно — добавь 2 и больше, если хочешь выбор)</label>'+optRows(qi,optsOf(q),'Вариант (пустые можно оставить)');
+   h+='<label>Варианты ответа (необязательно)</label>'+optRows(qi,optsOf(q),'Вариант (пустые можно оставить)');
    h+='<div class="adm-grid"><div><label>Правильный ответ (если есть варианты — точно как в одном из них)</label><input id="aq'+qi+'-a" value="'+esc(q.a||'')+'"></div><div><label>Подсказка</label><input id="aq'+qi+'-h" value="'+esc(q.h||'')+'"></div></div>';
   }
   else if(c.type==='auction'){h+='<label>Задание</label><textarea id="aq'+qi+'-t" rows="2">'+esc(q.t||'')+'</textarea>'}
@@ -477,7 +502,6 @@ function editCat(i){
   else{
    h+='<label>Название сцены</label><input id="aq'+qi+'-tt" value="'+esc(q.title||'')+'"><p style="color:#8a94c8;font-size:12px">Сцены отличий встроены в игру (эмодзи-картинки), редактируются только названия.</p>';
   }
-  /* фото теперь у КАЖДОГО типа вопроса */
   h+='<div style="margin-top:8px;border-top:1px dashed #3d4f9a;padding-top:6px">'+photoBlock(i,qi,q)+'</div>';
   h+='<div style="margin-top:6px"><button class="btn-r btn-sm" onclick="delQ('+i+','+qi+')">🗑 Удалить вопрос</button></div></div>';
  });
@@ -513,7 +537,6 @@ function addQ(i){
  saveAll();editCat(i);
 }
 function delQ(i,qi){ACATS[i].qs.splice(qi,1);saveAll();editCat(i)}
-/* ===== ФОТО: сжатие и хранение в базе ===== */
 function shrinkPhoto(dataUrl,cb){
  var im=new Image();
  im.onload=function(){
@@ -589,12 +612,14 @@ function importJSON(){
  }catch(e){toast('Не получилось прочитать JSON: '+e.message)}
 }
 /* ===== ИГРА ===== */
+var CAT_VALS=[200,400,600,800,1000];
 async function createRoom(){
  var n=myName();if(!n)return;
  var code=String(Math.floor(1000+Math.random()*9000));
  try{
   var players={};players[UID]={name:n,score:0,host:true,streak:0};
-  await db.ref('rooms/'+code).set({code:code,hostId:UID,state:'lobby',turnMode:'host',picker:'',buzzed:'',open:false,lockUntil:0,answerUntil:0,openAt:0,hintShown:false,round:1,board:{},curQ:null,revealUntil:0,answerShowUntil:0,curAnswer:'',curExp:'',curChoice:-1,bids:null,fire:null,failed:null,players:players});
+  var cat={val:CAT_VALS[Math.floor(Math.random()*CAT_VALS.length)],state:'closed',claimedBy:'',openedBy:'',effect:'',eico:'',ename:'',ecls:'',esub:'',openingUntil:0,resultUntil:0};
+  await db.ref('rooms/'+code).set({code:code,hostId:UID,state:'lobby',turnMode:'host',picker:'',buzzed:'',open:false,lockUntil:0,answerUntil:0,openAt:0,hintShown:false,round:1,board:{},curQ:null,revealUntil:0,answerShowUntil:0,curAnswer:'',curExp:'',curChoice:-1,bids:null,fire:null,failed:null,cat:cat,players:players});
   watch(code);
  }catch(e){dbStatus('✗ НЕ СМОГ СОЗДАТЬ КОМНАТУ: '+((e&&e.code)||e.message),false)}
 }
@@ -618,7 +643,7 @@ async function joinTV(){
   watch(code);
  }catch(e){dbStatus('✗ НЕ СМОГ ПОДКЛЮЧИТЬ ЭКРАН: '+((e&&e.code)||e.message),false)}
 }
-var ROOM=null,UNSUB=null,IS_HOST=false,IS_TV=false,curRoom=null,tick=null,shownVerdict=0,shownAnswer=0,shownFire=0,alarmFor=0,fireTimer=null;
+var ROOM=null,UNSUB=null,IS_HOST=false,IS_TV=false,curRoom=null,tick=null,shownVerdict=0,shownAnswer=0,shownFire=0,shownCat=0,alarmFor=0,fireTimer=null;
 function watch(code){
  ROOM=code;if(UNSUB)UNSUB();
  UNSUB=db.ref('rooms/'+code).on('value',function(s){
@@ -630,7 +655,7 @@ function watch(code){
   render(curRoom);
  });
 }
-function playerList(r){return Object.keys(r.players||{}).map(function(id){var p=r.players[id];return {id:id,name:p.name,score:p.score,host:p.host,tv:p.tv,streak:p.streak||0}}).sort(function(a,b){return b.score-a.score})}
+function playerList(r){return Object.keys(r.players||{}).map(function(id){var p=r.players[id];return {id:id,name:p.name,score:p.score,host:p.host,tv:p.tv,streak:p.streak||0,frozen:!!p.frozen}}).sort(function(a,b){return b.score-a.score})}
 function realPlayers(r){return playerList(r).filter(function(p){return !p.tv})}
 function canPick(r){if(IS_HOST&&!IS_TV)return true;if(!r)return false;return r.picker===UID&&!IS_TV}
 function render(r){
@@ -642,7 +667,8 @@ function render(r){
  if(r.state==='reveal'){show('s-reveal');renderReveal(r);return}
  if(r.state==='answer'){show('s-answer');renderAnswer(r);return}
  if(r.state==='auction'){show('s-auction');renderAuction(r);return}
- if(r.state==='board'){show('s-board');renderBoard(r);return}
+ if(r.state==='board'){show('s-board');renderBoard(r);showCatOverlay(r);return}
+ showCatOverlay(null);
  if(r.state==='question'){show('s-question');renderQuestion(r)}
 }
 function showFire(count,name){
@@ -653,7 +679,6 @@ function showFire(count,name){
  for(var i=0;i<n;i++){var e=document.createElement('div');e.className='fire-emoji';e.textContent=Math.random()<.5?'🔥':'☄️';e.style.left=Math.random()*100+'vw';e.style.animationDuration=(1.2+Math.random()*1.8)+'s';e.style.animationDelay=(Math.random()*1.2)+'s';e.style.fontSize=(18+Math.random()*28)+'px';box.appendChild(e)}
  sndFanfare(count);clearTimeout(fireTimer);fireTimer=setTimeout(function(){ov.classList.add('hidden');box.innerHTML=''},4200);
 }
-/* галерея фото: несколько картинок подряд с подписями */
 function galleryHTML(list){
  var h='';
  list.forEach(function(im,k){h+='<div class="imglabel">ФОТО '+(k+1)+' ИЗ '+list.length+'</div><img src="'+im+'" alt="Фото">';});
@@ -701,15 +726,25 @@ function renderBoard(r){
   }).join('');
   return '<div class="qrow"><div class="qcat">'+(c.ico||'')+'<br>'+(c.name||'')+'</div>'+cells+'</div>';
  }).join('');
+ /* строка КОТА В МЕШКЕ */
+ if(r.cat){
+  var cUsed=r.cat.state!=='closed';
+  var catHtml='<div class="qrow"><div class="qcat">🎁<br>КОТ В МЕШКЕ</div>'+
+   '<div class="qval catcell'+(cUsed?' used':'')+'" onclick="openCat()">'+(cUsed?'—':('<span class="boxwob">📦</span> '+r.cat.val))+'</div>'+
+   '<div class="qspacer"></div><div class="qspacer"></div><div class="qspacer"></div><div class="qspacer"></div></div>';
+  rows+=catHtml;
+ }
  $('bd-table').innerHTML='<div class="qrow"><div class="qcat" style="border:0;background:none"></div>'+CATS.map(function(c){return '<div class="qcat">'+(c.ico||'')+'</div>'}).join('')+'</div>'+rows;
- $('bd-players').innerHTML=realPlayers(r).map(function(p){return pCard(p,r)}).join('');
+ var santaGlow=r.cat&&r.cat.state==='result'&&r.cat.effect==='santa';
+ $('bd-players').innerHTML=realPlayers(r).map(function(p){return pCard(p,r,santaGlow)}).join('');
  $('bd-host-ctrl').classList.toggle('hidden',!(IS_HOST&&!IS_TV));
 }
-function pCard(p,r){
- var cls=(p.id===r.picker?' picker':'')+(p.id===r.buzzed?' buzz':'');
+function pCard(p,r,santaGlow){
+ var cls=(p.id===r.picker?' picker':'')+(p.id===r.buzzed?' buzz':'')+(santaGlow?' gilded':'');
  var st=p.streak>=2?'<div class="streak">🔥 серия: '+p.streak+'</div>':'';
+ var frozen=p.frozen?'<small>❄️ ПРОПУСТИТ ВОПРОС</small>':'';
  var adj=(IS_HOST&&!IS_TV)?'<div class="adjrow"><button class="btn-g" onclick="adjScore(\''+p.id+'\',1)">+ балл</button><button class="btn-r" onclick="adjScore(\''+p.id+'\',-1)">− балл</button></div>':'';
- return '<div class="pcard'+cls+'"><small>'+(p.id===r.picker?'ВЫБИРАЕТ':p.id===r.buzzed?'ОТВЕЧАЕТ':'')+'</small><b>'+esc(p.name)+'</b><div class="score'+(p.score<0?' neg':'')+'">'+p.score+'</div>'+st+'</div>'+adj;
+ return '<div class="pcard'+cls+'"><small>'+(p.id===r.picker?'ВЫБИРАЕТ':p.id===r.buzzed?'ОТВЕЧАЕТ':(frozen?'':''))+'</small>'+(p.frozen?'<b>❄️ '+esc(p.name)+'</b>':'<b>'+esc(p.name)+'</b>')+'<div class="score'+(p.score<0?' neg':'')+'">'+p.score+'</div>'+st+frozen+'</div>'+adj;
 }
 function renderEnd(r){
  var ps=realPlayers(r);
@@ -773,7 +808,6 @@ function renderQuestion(r){
  var emoBox=$('qs-emo'),imgBox=$('qs-img'),optBox=$('qs-opts'),diffBox=$('qs-diff');
  optBox.innerHTML='';diffBox.innerHTML='';
  if(isEmoji&&q.e){emoBox.classList.remove('hidden');emoBox.textContent=q.e}else{emoBox.classList.add('hidden');emoBox.innerHTML=''}
- /* фото показываются у ЛЮБОГО типа, если загружены */
  if(q.imgs&&q.imgs.length){imgBox.classList.remove('hidden');imgBox.innerHTML=galleryHTML(q.imgs)}
  else{imgBox.classList.add('hidden');imgBox.innerHTML=''}
  if(isDiff&&D)diffBox.innerHTML=diffPanelsHTML(D,false);
@@ -797,8 +831,9 @@ function renderQuestion(r){
   $('qs-player-ctrl').classList.remove('hidden');
   var mine=r.buzzed===UID;
   var iFailed=!!failed[UID];
-  var buzzText=iFailed?'Ты уже ошибся — теперь ждём других!':'';
-  $('qs-player-ctrl').innerHTML='<button id="buzzer" onclick="pressBuzzer()"'+((r.buzzed||!r.open||iFailed)?' disabled':'')+'>ЗАНЯТЬ!</button>'+(mine?'<p style="color:#7dff9a">Ты первый! '+(hasOpts?'Выбирай вариант!':'Отвечай вслух!')+'</p>':(buzzText?'<p style="color:#ff8a9a">'+buzzText+'</p>':''));
+  var iFrozen=!!((r.players||{})[UID]||{}).frozen;
+  var buzzText=iFailed?'Ты уже ошибся — теперь ждём других!':(iFrozen?'❄️ Ты заморожен — пропускаешь этот вопрос!':'');
+  $('qs-player-ctrl').innerHTML='<button id="buzzer" onclick="pressBuzzer()"'+((r.buzzed||!r.open||iFailed||iFrozen)?' disabled':'')+'>ЗАНЯТЬ!</button>'+(mine?'<p style="color:#7dff9a">Ты первый! '+(hasOpts?'Выбирай вариант!':'Отвечай вслух!')+'</p>':(buzzText?'<p style="color:#ff8a9a">'+buzzText+'</p>':''));
  }else{$('qs-player-ctrl').classList.add('hidden');$('qs-player-ctrl').innerHTML=''}
  if(realHint&&r.hintShown){$('qs-hint').classList.remove('hidden');$('qs-hint').textContent='💡 '+realHint}else{$('qs-hint').classList.add('hidden')}
  if(IS_TV){
@@ -809,7 +844,8 @@ function renderQuestion(r){
  tick=setInterval(function(){
   var rr=curRoom;if(!rr)return;
   var T=$('qs-timer'),S=$('qs-status'),B=$('buzzer');
-  if(B)B.disabled=!!rr.buzzed||!rr.open||!!((rr.failed||{})[UID]);
+  var myFrozen=!!((rr.players||{})[UID]||{}).frozen;
+  if(B)B.disabled=!!rr.buzzed||!rr.open||!!((rr.failed||{})[UID])||myFrozen;
   if(isAuction){
    if(rr.buzzed){
     var left=Math.max(0,Math.ceil(((rr.answerUntil||0)-Date.now())/1000));
@@ -834,6 +870,119 @@ function renderQuestion(r){
   }
  },250);
 }
+/* ===== КОТ В МЕШКЕ ===== */
+var CAT_EFF=[
+ {id:'catch',ico:'🍊',name:'УЛОВ',w:4,cls:'ok',parts:['🍊','✨','🍊']},
+ {id:'empty',ico:'❄️',name:'ПУСТО',w:1,cls:'snow',parts:['❄️','❅','❄️']},
+ {id:'boom',ico:'💥',name:'БУМ!',w:3,cls:'boom',parts:['💥','🔥','💥']},
+ {id:'santa',ico:'🎁',name:'САНТА!',w:2,cls:'santa',parts:['🎉','⭐','🎁','🎊']},
+ {id:'frost',ico:'🧊',name:'МОРОЗ',w:2,cls:'ice',parts:['❄️','🧊','❄️']}
+];
+function rollEffect(){
+ var total=0;CAT_EFF.forEach(function(e){total+=e.w});
+ var x=Math.random()*total,acc=0;
+ for(var i=0;i<CAT_EFF.length;i++){acc+=CAT_EFF[i].w;if(x<acc)return CAT_EFF[i]}
+ return CAT_EFF[0];
+}
+async function openCat(){
+ if(!ROOM||!curRoom||IS_TV)return;
+ var r=curRoom;
+ if(r.state!=='board'){toast('Кота открывают только с табло!');return}
+ var cat=r.cat;
+ if(!cat||cat.state!=='closed'){toast('Кота уже вскрыли!');return}
+ var ref=db.ref('rooms/'+ROOM);
+ ref.child('cat/claimedBy').transaction(function(cur){
+  if(!curRoom||curRoom.state!=='board')return;
+  var c=curRoom.cat;
+  if(!c||c.state!=='closed'||cur)return;
+  return UID;
+ },async function(err,committed){
+  if(err){dbStatus('✗ ОШИБКА ВСКРЫТИЯ: '+((err&&err.code)||''),false);return}
+  if(!committed||!curRoom||!curRoom.cat||curRoom.cat.claimedBy!==UID){toast('Кто-то опередил тебя с котом!');return}
+  /* первый нажавший платит цену клетки со своего счёта */
+  await ref.child('players/'+UID+'/score').transaction(function(v){return (v||0)-cat.val});
+  await ref.update(cleanPatch({cat:{val:cat.val,state:'opening',claimedBy:UID,openedBy:UID,effect:'',eico:'',ename:'',ecls:'',esub:'',openingUntil:Date.now()+2000,resultUntil:0}}));
+  sndAlarm();
+  toast('🎁 Ты вскрыл кота за '+cat.val+'! Открываем...');
+ });
+}
+/* выбор эффекта: делает открывший (фолбэк — ведущий) */
+async function resolveCat(){
+ var r=curRoom,cat=r.cat;
+ if(!cat||cat.state!=='opening')return;
+ var eff=rollEffect(),val=cat.val,who=cat.claimedBy;
+ var name=pname(r,who);
+ var ref=db.ref('rooms/'+ROOM);
+ if(eff.id==='catch'||eff.id==='boom'){
+  var sign=eff.id==='catch'?1:-1;
+  await ref.child('players/'+who+'/score').transaction(function(v){return (v||0)+sign*val});
+ }else if(eff.id==='santa'){
+  var ps=realPlayers(r);
+  for(var i=0;i<ps.length;i++){await ref.child('players/'+ps[i].id+'/score').transaction(function(v){return (v||0)+50})}
+ }else if(eff.id==='frost'){
+  await ref.child('players/'+who+'/frozen').set(true);
+ }
+ var sub=eff.id==='catch'?('+'+val+' баллов!'):((eff.id==='boom')?('−'+val+' баллов...'):((eff.id==='santa')?'+50 баллов каждому!':((eff.id==='frost')?'Пропуск следующего вопроса!':'В коробке был снег...')));
+ await ref.update(cleanPatch({cat:{val:val,state:'result',claimedBy:who,openedBy:who,effect:eff.id,eico:eff.ico,ename:eff.name,ecls:eff.cls,esub:sub,openingUntil:0,resultUntil:Date.now()+5000}}));
+ toast((eff.ico||'')+' '+eff.name+' — '+sub);
+}
+/* оверлей вскрытия: тряска → крышка → плашка результата */
+function showCatOverlay(r){
+ var ov=$('cat-ov'),inner=$('cat-inner');
+ if(!r||!r.cat||r.cat.state!=='opening'&&r.cat.state!=='result'||r.state!=='board'){ov.classList.add('hidden');inner.innerHTML='';return}
+ var cat=r.cat;
+ ov.classList.remove('hidden');
+ if(cat.state==='opening'){
+  inner.innerHTML='<div><div class="catbox-big">📦</div><div class="catmsg">Открываем...</div></div>';
+ }else{
+  var whoN=pname(r,cat.claimedBy)||'';
+  inner.innerHTML='<div class="catplate '+cat.ecls+'">'+
+   '<div class="ci">'+cat.eico+'</div>'+
+   '<div class="cn">'+cat.ename+'</div>'+
+   '<div class="cv">'+cat.esub+'</div>'+
+   '<div class="cs">'+(whoN?'Открывал: '+esc(whoN):'')+'</div></div>';
+  if(shownCat!==(cat.resultUntil||0)){
+   shownCat=cat.resultUntil||0;
+   var box=inner;
+   var em=(CAT_EFF.filter(function(e){return e.id===cat.effect})[0]||CAT_EFF[0]).parts;
+   var n=cat.effect==='boom'?44:36;
+   for(var i=0;i<n;i++){
+    var e2=document.createElement('div');
+    e2.className='cat-part';
+    e2.textContent=em[Math.floor(Math.random()*em.length)];
+    e2.style.left=Math.random()*100+'vw';
+    e2.style.animationDuration=(1.2+Math.random()*2.2)+'s';
+    e2.style.animationDelay=(Math.random()*1.4)+'s';
+    e2.style.fontSize=(16+Math.random()*24)+'px';
+    ov.appendChild(e2);
+    (function(el){setTimeout(function(){el.remove()},4200)})(e2);
+   }
+   if(cat.effect==='catch')sndWin();
+   else if(cat.effect==='boom'){sndFail();document.body.classList.add('shaking');setTimeout(function(){document.body.classList.remove('shaking')},1500)}
+   else if(cat.effect==='santa')sndFanfare(15);
+   else if(cat.effect==='frost')tone(440,.4,'sine',.14);
+   else tone(660,.3,'triangle',.1);
+  }
+ }
+}
+function pressBuzzer(){
+ if(!ROOM||!curRoom||IS_HOST||IS_TV)return;
+ var me=(curRoom.players||{})[UID]||{};
+ if(me.frozen){toast('❄️ Ты заморожен — пропускаешь этот вопрос!');return}
+ var ref=db.ref('rooms/'+ROOM);
+ ref.child('buzzed').transaction(function(cur){
+  if(!curRoom||curRoom.state!=='question')return;
+  if(curRoom.curQ&&curRoom.curQ.type==='auction')return;
+  if(curRoom.failed&&curRoom.failed[UID])return;
+  var me2=(curRoom.players||{})[UID]||{};
+  if(me2.frozen)return;
+  if(!curRoom.open||cur)return;
+  return UID;
+ },function(err,committed){
+  if(err)dbStatus('✗ ОШИБКА КНОПКИ: '+((err&&err.code)||''),false);
+  if(committed){ref.update({answerUntil:Date.now()+20000});tone(1200,.12,'sine',.2);toast('Ты первый! Отвечай — 20 секунд!')}
+ });
+}
 async function pick(ci,v){
  if(!ROOM||!curRoom)return;
  var ref=db.ref('rooms/'+ROOM),r=curRoom;
@@ -857,20 +1006,6 @@ async function pick(ci,v){
  patch['board/'+ci+'/'+v]=true;
  patch=cleanPatch(patch);
  try{await ref.update(patch);toast((c.ico||'')+' '+(c.name||'')+' • '+v+' — ВЫБРАНО!')}catch(e){dbStatus('✗ ОШИБКА ВЫБОРА: '+((e&&e.code)||e.message),false)}
-}
-function pressBuzzer(){
- if(!ROOM||!curRoom||IS_HOST||IS_TV)return;
- var ref=db.ref('rooms/'+ROOM);
- ref.child('buzzed').transaction(function(cur){
-  if(!curRoom||curRoom.state!=='question')return;
-  if(curRoom.curQ&&curRoom.curQ.type==='auction')return;
-  if(curRoom.failed&&curRoom.failed[UID])return;
-  if(!curRoom.open||cur)return;
-  return UID;
- },function(err,committed){
-  if(err)dbStatus('✗ ОШИБКА КНОПКИ: '+((err&&err.code)||''),false);
-  if(committed){ref.update({answerUntil:Date.now()+20000});tone(1200,.12,'sine',.2);toast('Ты первый! Отвечай — 20 секунд!')}
- });
 }
 async function wrongAnswer(who,val){
  var ref=db.ref('rooms/'+ROOM),r=curRoom;
@@ -915,7 +1050,7 @@ async function judge(ok){
 }
 async function judgeSkip(){
  if(!ROOM||!curRoom)return;var r=curRoom;
- await db.ref('rooms/'+ROOM).update(cleanPatch({state:'answer',curAnswer:r.curQ?r.curQ.answer:'',curExp:r.curQ?(r.curQ.exp||''):'',curChoice:-1,lastVerdict:'ПРОПУЩЕНО',verdictOk:false,verdictWho:'',verdictAt:Date.now(),answerShowUntil:Date.now()+3500,buzzed:'',open:false,lockUntil:0,openAt:0,hintShown:false,failed:null}));
+ await db.ref('rooms/'+ROOM).update(cleanPatch({state:'answer',curAnswer:r.curQ?r.curQ.answer:'',curExp:r.curQ?(r.curQ.exp||''):'',curChoice:-1,lastVerdict:'ПРОПУСК',verdictOk:false,verdictWho:'',verdictAt:Date.now(),answerShowUntil:Date.now()+3500,buzzed:'',open:false,lockUntil:0,openAt:0,hintShown:false,failed:null}));
 }
 async function showHint(){
  if(!ROOM||!curRoom||curRoom.state!=='question')return;
@@ -941,12 +1076,26 @@ setInterval(function(){
  if(!ROOM||!curRoom)return;
  var r=curRoom,ref=db.ref('rooms/'+ROOM);
  var t=r.curQ?r.curQ.type:'';
+ /* КОТ: открывший вскрывает (2 сек тряска → результат 5 сек) */
+ if(r.state==='board'&&r.cat){
+  var c=r.cat;
+  if(c.state==='opening'&&Date.now()>=(c.openingUntil||0)){
+   if((c.claimedBy===UID&&!IS_TV)||(IS_HOST&&!IS_TV))resolveCat().catch(function(){});
+  }
+  if(c.state==='result'&&Date.now()>=(c.resultUntil||0)){
+   if(IS_HOST&&!IS_TV)ref.child('cat').update(cleanPatch({state:'done'})).catch(function(){});
+  }
+ }
  if(r.state==='reveal'&&Date.now()>=(r.revealUntil||0)){
   if(IS_HOST&&!IS_TV){if(t==='auction')ref.update({state:'auction'}).catch(function(){});else ref.update({state:'question',open:false,lockUntil:Date.now()+7000,openAt:0,answerUntil:0,hintShown:false,failed:null}).catch(function(){})}
   return;
  }
  if(r.state==='answer'&&Date.now()>=(r.answerShowUntil||0)){
-  if(IS_HOST&&!IS_TV)ref.update({state:'board',curQ:null,buzzed:'',open:false,picker:'',bids:null,hintShown:false,curAnswer:'',curExp:'',curChoice:-1,failed:null}).catch(function(){});
+  if(IS_HOST&&!IS_TV){
+   /* вопрос закончился — снимаем заморозку у всех, кто её получил */
+   Object.keys(r.players||{}).forEach(function(id){if(r.players[id].frozen)ref.child('players/'+id+'/frozen').set(false)});
+   ref.update({state:'board',curQ:null,buzzed:'',open:false,picker:'',bids:null,hintShown:false,curAnswer:'',curExp:'',curChoice:-1,failed:null}).catch(function(){});
+  }
   return;
  }
  if(r.state==='question'&&t==='normal'&&!r.open&&Date.now()>=(r.lockUntil||0))ref.update({open:true,openAt:Date.now()}).catch(function(){});
@@ -958,18 +1107,4 @@ setInterval(function(){
   wrongAnswer(r.buzzed,r.curQ.v).catch(function(){});
  }
 },500);
-setInterval(function(){
- if(!ROOM||!curRoom||curRoom.state!=='board')return;
- var r=curRoom,used=0;
- CATS.forEach(function(c,ci){(c.qs||[]).forEach(function(q){if(r.board&&r.board[ci]&&r.board[ci][String(q.v)])used++})});
- if(used>=totalQs()){
-  var round=r.round||1;
-  if(round<3)db.ref('rooms/'+ROOM).update({round:round+1,board:{},curQ:null,picker:''}).then(function(){toast('🎉 РАУНД '+(round+1)+'! Счёт сохранён!')}).catch(function(){});
-  else db.ref('rooms/'+ROOM).update({state:'end'});
- }
-},1500);
-var urlRoom=new URLSearchParams(location.search).get('room');
-if(urlRoom){$('in-code').value=urlRoom;var n=localStorage.getItem('nq_name');if(n){$('in-name').value=n;joinRoom()}}
-</script>
-</body>
-</html>
+set
