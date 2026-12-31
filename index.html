@@ -610,13 +610,14 @@ function importJSON(){
  }catch(e){toast('Не получилось прочитать JSON: '+e.message)}
 }
 /* ===== ИГРА ===== */
-var CAT_VALS=[200,400,600,800,1000];
+/* цена кота: случайная от 200 до 1000, шаг 50 */
+function rollCatVal(){return 200+50*Math.floor(Math.random()*17)}
 async function createRoom(){
  var n=myName();if(!n)return;
  var code=String(Math.floor(1000+Math.random()*9000));
  try{
   var players={};players[UID]={name:n,score:0,host:true,streak:0};
-  var cat={val:CAT_VALS[Math.floor(Math.random()*CAT_VALS.length)],state:'closed',claimedBy:'',openedBy:'',effect:'',eico:'',ename:'',ecls:'',esub:'',openingUntil:0,resultUntil:0};
+  var cat={val:rollCatVal(),state:'closed',claimedBy:'',openedBy:'',effect:'',eico:'',ename:'',ecls:'',esub:'',openingUntil:0,resultUntil:0};
   await db.ref('rooms/'+code).set({code:code,hostId:UID,state:'lobby',turnMode:'host',picker:'',buzzed:'',open:false,lockUntil:0,answerUntil:0,openAt:0,hintShown:false,round:1,board:{},curQ:null,revealUntil:0,answerShowUntil:0,curAnswer:'',curExp:'',curChoice:-1,bids:null,fire:null,failed:null,cat:cat,players:players});
   watch(code);
  }catch(e){dbStatus('✗ НЕ СМОГ СОЗДАТЬ КОМНАТУ: '+((e&&e.code)||e.message),false)}
@@ -714,7 +715,6 @@ function renderBoard(r){
  $('bd-big-view').classList.toggle('hidden',!big);
  $('bd-guest-view').classList.toggle('hidden',big);
  $('bd-guest-msg').textContent=big?'':'Выбирает вопрос: '+pickName+'. Ждём!';
- var my=canPick(r);
  var rows=CATS.map(function(c,ci){
   var qs=(c.qs||[]).slice().sort(function(a,b){return a.v-b.v});
   var cls=' '+(c.type==='auction'?'auc':(c.type==='emoji'?'emo':(c.type==='photo'?'pho':(c.type==='diff'?'dif':''))));
@@ -724,7 +724,7 @@ function renderBoard(r){
   }).join('');
   return '<div class="qrow"><div class="qcat">'+(c.ico||'')+'<br>'+(c.name||'')+'</div>'+cells+'</div>';
  }).join('');
- /* строка КОТА В МЕШКЕ */
+ /* строка КОТА В МЕШКЕ: вскрывается только кликом игрока */
  if(r.cat){
   var cUsed=r.cat.state!=='closed';
   rows+='<div class="qrow"><div class="qcat">🎁<br>КОТ В МЕШКЕ</div>'+
@@ -881,8 +881,10 @@ function rollEffect(){
  for(var i=0;i<CAT_EFF.length;i++){acc+=CAT_EFF[i].w;if(x<acc)return CAT_EFF[i]}
  return CAT_EFF[0];
 }
+/* кот вскрывается ТОЛЬКО кликом игрока: ведущий и телевизор не могут */
 async function openCat(){
  if(!ROOM||!curRoom||IS_TV)return;
+ if(IS_HOST&&!IS_TV){toast('🎁 Кота открывают игроки — жми, только если ты игрок!');return}
  var r=curRoom;
  if(r.state!=='board'){toast('Кота открывают только с табло!');return}
  var cat=r.cat;
@@ -897,20 +899,26 @@ async function openCat(){
  },async function(err,committed){
   if(err){dbStatus('✗ ОШИБКА ВСКРЫТИЯ: '+((err&&err.code)||''),false);return}
   if(!committed){toast('Кто-то опередил тебя с котом!');return}
-  /* первый нажавший платит цену клетки со своего счёта */
   await ref.child('players/'+UID+'/score').transaction(function(v){return (v||0)-val});
   await ref.update(cleanPatch({cat:{val:val,state:'opening',claimedBy:UID,openedBy:UID,effect:'',eico:'',ename:'',ecls:'',esub:'',openingUntil:Date.now()+2000,resultUntil:0}}));
   sndAlarm();
   toast('🎁 Ты вскрыл кота за '+val+'! Открываем...');
  });
 }
-/* выбор эффекта: делает открывший (или ведущий, если открывший ушёл) */
+/* эффект применяет открывший; транзакция не даёт применить эффект дважды */
 async function resolveCat(){
  var r=curRoom,cat=r.cat;
  if(!cat||cat.state!=='opening')return;
- var eff=rollEffect(),val=cat.val,who=cat.claimedBy;
- var name=pname(r,who);
  var ref=db.ref('rooms/'+ROOM);
+ var claimed=false;
+ await ref.child('cat/state').transaction(function(cur){
+  if(cur==='opening'){claimed=true;return 'result'}
+  return;
+ },function(err,committed){
+  if(!committed)claimed=false;
+ });
+ if(!claimed)return;
+ var eff=rollEffect(),val=cat.val,who=cat.claimedBy;
  if(eff.id==='catch'||eff.id==='boom'){
   var sign=eff.id==='catch'?1:-1;
   await ref.child('players/'+who+'/score').transaction(function(v){return (v||0)+sign*val});
@@ -926,7 +934,7 @@ async function resolveCat(){
  await ref.update(cleanPatch({cat:{val:val,state:'result',claimedBy:who,openedBy:who,effect:eff.id,eico:eff.ico,ename:eff.name,ecls:eff.cls,esub:sub,openingUntil:0,resultUntil:Date.now()+5000}}));
  toast((eff.ico||'')+' '+eff.name+' — '+sub);
 }
-/* оверлей вскрытия: 2 сек тряска → результат 5 сек */
+/* оверлей: 2 сек тряска → результат 5 сек */
 function showCatOverlay(r){
  var ov=$('cat-ov'),inner=$('cat-inner');
  var show=r&&r.cat&&(r.cat.state==='opening'||r.cat.state==='result')&&r.state==='board';
@@ -1078,11 +1086,12 @@ setInterval(function(){
  if(!ROOM||!curRoom)return;
  var r=curRoom,ref=db.ref('rooms/'+ROOM);
  var t=r.curQ?r.curQ.type:'';
- /* КОТ: тряска 2 сек → результат 5 сек → клетка уходит */
  if(r.state==='board'&&r.cat){
   var c=r.cat;
+  /* тряска кончилась — эффект применяет открывший (или ведущий, если открывший вышел) */
   if(c.state==='opening'&&Date.now()>=(c.openingUntil||0)){
-   if((c.claimedBy===UID&&!IS_TV)||(IS_HOST&&!IS_TV))resolveCat().catch(function(){});
+   if(c.claimedBy===UID&&!IS_TV)resolveCat().catch(function(){});
+   else if(IS_HOST&&!IS_TV)resolveCat().catch(function(){});
   }
   if(c.state==='result'&&Date.now()>=(c.resultUntil||0)){
    if(IS_HOST&&!IS_TV)ref.child('cat').update(cleanPatch({state:'done',openingUntil:0,resultUntil:0})).catch(function(){});
