@@ -277,7 +277,7 @@ body.shaking{animation:bodyShake .35s linear infinite}
  </div>
  <div id="qs-diff"></div>
  <div class="ans hidden" id="qs-ans"></div>
- <div style="margin:4px auto"><span class="timer-big" id="qs-timer">7</span></div>
+ <div style="margin:4px auto"><span class="timer-big" id="qs-timer">5</span></div>
  <div id="qs-hint" class="hintbox hidden"></div>
  <div id="qs-status" style="color:#b8c0e8"></div>
  <div id="qs-free" class="freebtn hidden">🔘 КНОПКА СВОБОДНА</div>
@@ -653,7 +653,7 @@ async function joinTV(){
   watch(code);
  }catch(e){dbStatus('✗ НЕ СМОГ ПОДКЛЮЧИТЬ ЭКРАН: '+((e&&e.code)||e.message),false)}
 }
-var ROOM=null,UNSUB=null,IS_HOST=false,IS_TV=false,curRoom=null,tick=null,shownVerdict=0,shownAnswer=0,shownFire=0,shownCat=0,alarmFor=0,fireTimer=null;
+var ROOM=null,UNSUB=null,IS_HOST=false,IS_TV=false,curRoom=null,tick=null,shownVerdict=0,shownAnswer=0,shownFire=0,shownCat=0,alarmFor=0,fireTimer=null,SHOWN_OPEN=null;
 function watch(code){
  ROOM=code;if(UNSUB)UNSUB();
  UNSUB=db.ref('rooms/'+code).on('value',function(s){
@@ -821,6 +821,7 @@ async function aucSkip(){
 }
 function renderQuestion(r){
  var q=r.curQ;
+ SHOWN_OPEN=!!r.open;
  var isAuction=q.type==='auction',isEmoji=q.type==='emoji',isPhoto=q.type==='photo',isDiff=q.type==='diff',isCat=q.type==='cat';
  var qOpts=optsOf(q);
  var hasOpts=qOpts.length>=2&&(isEmoji||isPhoto||q.type==='normal');
@@ -881,6 +882,10 @@ function renderQuestion(r){
  clearInterval(tick);
  tick=setInterval(function(){
   var rr=curRoom;if(!rr)return;
+  /* ГЛАВНЫЙ ФИКС: если кнопка разблокировалась — перерисовываем экран вопроса,
+     чтобы кнопка «ЗАНЯТЬ» точно появилась (раньше надпись «Читай вопрос» застревала) */
+  var newOpen=!!rr.open;
+  if(SHOWN_OPEN!==newOpen){SHOWN_OPEN=newOpen;renderQuestion(rr);return}
   var T=$('qs-timer'),S=$('qs-status'),B=$('buzzer');
   var mFr=!!((rr.players||{})[UID]||{}).frozen;
   if(B)B.disabled=!!rr.buzzed||!rr.open||!!((rr.failed||{})[UID])||mFr;
@@ -903,7 +908,7 @@ function renderQuestion(r){
   }else if(!rr.buzzed){
    if(!rr.open){
     var rl=Math.max(0,Math.ceil(((rr.lockUntil||0)-Date.now())/1000));
-    T.textContent=rl||'💡';
+    T.textContent=rl||'!';
     S.textContent='📖 Читай вопрос — кнопка появится через '+rl+' сек';
    }else{
     var left2=Math.max(0,Math.ceil(((rr.openAt||0)+20000-Date.now())/1000));
@@ -1073,7 +1078,8 @@ async function pick(ci,v){
   var o=optsOf(q);
   curQ={ci:ci,v:v,type:c.type==='auction'?'auction':'normal',text:q.t||'',opts:o.length>=2?o:[],answer:q.a||'',hint:q.h||'',imgs:qimgs};
  }
- var patch={state:'reveal',curQ:curQ,revealUntil:Date.now()+3000,open:false,lockUntil:Date.now()+7000,answerUntil:0,openAt:0,hintShown:false,picker:'',buzzed:'',bids:null,failed:null,lastVerdict:'',verdictOk:false,verdictWho:'',verdictAt:0,curAnswer:'',curExp:'',curChoice:-1,fire:null};
+ /* пауза на чтение — 5 секунд, потом кнопка появляется у всех */
+ var patch={state:'reveal',curQ:curQ,revealUntil:Date.now()+3000,open:false,lockUntil:Date.now()+5000,answerUntil:0,openAt:0,hintShown:false,picker:'',buzzed:'',bids:null,failed:null,lastVerdict:'',verdictOk:false,verdictWho:'',verdictAt:0,curAnswer:'',curExp:'',curChoice:-1,fire:null};
  patch['board/'+ci+'/'+v]=true;
  patch=cleanPatch(patch);
  try{await ref.update(patch);toast((c.ico||'')+' '+(c.name||'')+' • '+v+' — ВЫБРАНО!')}catch(e){dbStatus('✗ ОШИБКА ВЫБОРА: '+((e&&e.code)||e.message),false)}
@@ -1143,13 +1149,11 @@ $('btn-start').onclick=function(){
  if(r.turnMode==='lowest')picker=ps.slice().sort(function(a,b){return a.score-b.score})[0].id;
  db.ref('rooms/'+ROOM).update({state:'board',picker:picker,round:r.round||1});
 };
-/* таймер-автопилот: выполняет ЛЮБОЕ устройство в комнате (кроме телевизора),
-   поэтому игра идёт, даже если ведущий закрыл вкладку */
+/* таймер-автопилот: выполняет ЛЮБОЕ устройство в комнате (кроме телевизора) */
 setInterval(function(){
  if(!ROOM||!curRoom||IS_TV)return;
  var r=curRoom,ref=db.ref('rooms/'+ROOM);
  var t=r.curQ?r.curQ.type:'';
- /* КОТ: тряска 2 сек → результат 5 сек → назад на табло */
  if(r.cat){
   var c=r.cat;
   if(c.state==='opening'&&Date.now()>=(c.openingUntil||0))resolveCat().catch(function(){});
@@ -1162,7 +1166,7 @@ setInterval(function(){
  if(r.state==='reveal'&&Date.now()>=(r.revealUntil||0)){
   if(t==='auction')ref.update({state:'auction'}).catch(function(){});
   else if(t==='cat')ref.update({state:'question',open:true,openAt:Date.now(),lockUntil:0,answerUntil:0,hintShown:false,failed:null}).catch(function(){});
-  else ref.update({state:'question',open:false,lockUntil:Date.now()+7000,openAt:0,answerUntil:0,hintShown:false,failed:null}).catch(function(){});
+  else ref.update({state:'question',open:false,lockUntil:Date.now()+5000,openAt:0,answerUntil:0,hintShown:false,failed:null}).catch(function(){});
   return;
  }
  if(r.state==='answer'&&Date.now()>=(r.answerShowUntil||0)){
