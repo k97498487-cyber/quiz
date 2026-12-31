@@ -10,21 +10,21 @@ body{margin:0;background:linear-gradient(160deg,#0d1b3a 0%,#1a0f3a 45%,#3a0f2e 1
 #snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .flake{position:absolute;top:-30px;color:#fff;opacity:.75;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
-.garland{position:sticky;top:0;z-index:50;display:flex;justify-content:center;gap:22px;padding:10px 0 14px;pointer-events:none}
-.garland span{font-size:26px;animation:swing 3s ease-in-out infinite;transform-origin:top center}
+.garland{position:sticky;top:0;z-index:50;display:flex;justify-content:center;gap:16px;padding:4px 0 6px;pointer-events:none}
+.garland span{font-size:20px;animation:swing 3s ease-in-out infinite;transform-origin:top center}
 .garland span:nth-child(2n){animation-delay:.6s}
 .garland span:nth-child(3n){animation-delay:1.2s}
 @keyframes swing{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
 button{font:inherit;font-weight:900;border:0;cursor:pointer;color:#fff;border-radius:12px;padding:12px 16px}
 .hidden{display:none!important}
-.wrap{max-width:1150px;margin:0 auto;padding:10px;position:relative;z-index:2}
-.card{background:#141a33ee;border:2px solid #2e3a6e;border-radius:18px;padding:14px;box-shadow:0 0 34px #3f5fff33,0 0 60px #ff5a6e22;position:relative;overflow:hidden}
+.wrap{max-width:1650px;margin:0 auto;padding:4px 10px;position:relative;z-index:2}
+.card{background:#141a33ee;border:2px solid #2e3a6e;border-radius:18px;padding:10px 16px;box-shadow:0 0 34px #3f5fff33,0 0 60px #ff5a6e22;position:relative;overflow:hidden}
 .card.anim{animation:cardIn .45s ease-out}
 @keyframes cardIn{from{transform:scale(.88) translateY(18px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
-h1{font-size:clamp(24px,5vw,38px);margin:6px 0;color:var(--gold);text-shadow:0 0 20px #ffb03e88,0 2px 0 #7a2f00;letter-spacing:1px}
-h2{font-size:clamp(18px,3.5vw,26px);margin:8px 0;color:var(--ice)}
-.deco-big{font-size:clamp(40px,9vw,72px);letter-spacing:14px;margin:4px 0}
-input,select,textarea{font:14px system-ui;font-weight:800;background:#1e2a55;border:2px solid #3d4f9a;border-radius:10px;padding:10px;color:#fff;outline:none}
+h1{font-size:clamp(28px,5.5vw,58px);margin:6px 0;color:var(--gold);text-shadow:0 0 20px #ffb03e88,0 2px 0 #7a2f00;letter-spacing:1px}
+h2{font-size:clamp(20px,3.8vw,34px);margin:8px 0;color:var(--ice)}
+.deco-big{font-size:clamp(34px,7vw,64px);letter-spacing:12px;margin:2px 0}
+input,select,textarea{font:16px system-ui;font-weight:800;background:#1e2a55;border:2px solid #3d4f9a;border-radius:10px;padding:10px;color:#fff;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--gold)}
 textarea{width:100%;resize:vertical}
 .btn-p{background:linear-gradient(180deg,#b06fff,#7439dc);box-shadow:0 4px 0 #3a1470}
@@ -32,14 +32,15 @@ textarea{width:100%;resize:vertical}
 .btn-r{background:linear-gradient(180deg,#ff8a9a,#e03a55);box-shadow:0 4px 0 #8a1e35}
 .btn-dark{background:#1e2a55;border:2px solid #3d4f9a}
 .btn-sm{padding:6px 10px;font-size:13px;border-radius:8px}
-.big{font-size:20px;padding:16px 24px}
+.big{font-size:clamp(18px,2.2vw,28px);padding:16px 24px}
 .center{text-align:center}
 .bscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
-.qtable{display:grid;gap:6px;min-width:420px}
-.qrow{display:grid;gap:6px;align-items:stretch;grid-template-columns:minmax(72px,1.4fr) repeat(5,1fr)}
-.qcat{background:linear-gradient(180deg,#26336b,#141a33);border:2px solid #3d4f9a;border-radius:10px;display:grid;place-items:center;font-size:clamp(10px,1.6vw,15px);padding:6px 3px;text-align:center}
-.qval{background:linear-gradient(180deg,#1e3a5f,#152a47);border:2px solid #3f8fe0;border-radius:10px;display:grid;place-items:center;font-size:clamp(16px,3vw,24px);color:#9fe8ff;cursor:pointer;min-height:48px;box-shadow:0 0 14px #2b6cb855;transition:.3s}
-.qval:hover{transform:scale(1.05)}
+/* ===== ТАБЛО: крупные клетки ===== */
+.qtable{display:grid;gap:8px;min-width:440px}
+.qrow{display:grid;gap:8px;align-items:stretch;grid-template-columns:minmax(88px,1.4fr) repeat(5,1fr)}
+.qcat{background:linear-gradient(180deg,#26336b,#141a33);border:2px solid #3d4f9a;border-radius:12px;display:grid;place-items:center;font-size:clamp(12px,1.6vw,21px);padding:8px 4px;text-align:center;line-height:1.25}
+.qval{background:linear-gradient(180deg,#1e3a5f,#152a47);border:2px solid #3f8fe0;border-radius:12px;display:grid;place-items:center;font-size:clamp(20px,2.8vw,38px);color:#9fe8ff;cursor:pointer;min-height:clamp(56px,9vh,84px);box-shadow:0 0 14px #2b6cb855;transition:.3s}
+.qval:hover{transform:scale(1.06)}
 .qval.used{background:#141a33;border-color:#2e3a6e;color:#3a4470;pointer-events:none}
 .qval.locked{opacity:.4;pointer-events:none}
 .qval.auc{border-color:#ffb03e;background:linear-gradient(180deg,#5f3a1e,#472a15);color:#ffd28a}
@@ -50,68 +51,67 @@ textarea{width:100%;resize:vertical}
 .catcell .boxwob{display:inline-block;animation:catWobble 1.6s ease-in-out infinite}
 @keyframes catPulse{from{box-shadow:0 0 12px #ff5a6e55}to{box-shadow:0 0 38px #ff5a6ecc,0 0 70px #8d3fe0aa}}
 @keyframes catWobble{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
-.players-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:12px 2px}
-.pcard{flex:1 1 130px;max-width:200px;min-width:120px;background:linear-gradient(135deg,#26336b,#1a2050);border:2px solid var(--pur);border-radius:14px;padding:10px;text-align:center}
+.players-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding:10px 2px}
+.pcard{flex:1 1 150px;max-width:240px;min-width:140px;background:linear-gradient(135deg,#26336b,#1a2050);border:2px solid var(--pur);border-radius:14px;padding:10px;text-align:center}
 .pcard.picker{border-color:var(--gold);box-shadow:0 0 30px #ffd23e88;animation:pickPulse .8s infinite alternate}
 @keyframes pickPulse{from{transform:scale(1)}to{transform:scale(1.06)}}
 .pcard.buzz{border-color:#5ecb63;box-shadow:0 0 24px #5ecb6688;animation:pulse .5s infinite alternate}
 @keyframes pulse{to{transform:scale(1.04)}}
-.pcard b{font-size:16px;display:block}
-.pcard .score{font-size:24px;color:var(--gold)}
+.pcard b{font-size:clamp(16px,1.8vw,24px);display:block}
+.pcard .score{font-size:clamp(24px,2.8vw,36px);color:var(--gold)}
 .pcard .score.neg{color:#ff8a9a}
-.pcard small{color:#b8c0e8;font-size:10px}
+.pcard small{color:#b8c0e8;font-size:11px}
 .pcard.winner{border-color:var(--gold);box-shadow:0 0 50px #ffd23e99}
-.pcard .streak{color:#ff8a4a;font-size:11px;font-weight:900}
+.pcard .streak{color:#ff8a4a;font-size:12px;font-weight:900}
 .pcard.gilded{border-color:var(--gold);box-shadow:0 0 30px #ffd23e88;animation:pickPulse .6s infinite alternate}
 .adjrow{display:flex;gap:4px;justify-content:center;margin-top:6px}
-.adjrow button{padding:5px 10px;font-size:13px;border-radius:8px}
-#buzzer{width:min(78vw,300px);aspect-ratio:1;border-radius:50%;font-size:30px;background:radial-gradient(circle at 40% 30%,#ff9a6b,#e0361e 60%,#8a1408);border:6px solid #5a0e04;box-shadow:0 8px 0 #5a0e04,0 0 50px #e0361e66}
+.adjrow button{padding:5px 10px;font-size:14px;border-radius:8px}
+#buzzer{width:min(60vh,340px);aspect-ratio:1;border-radius:50%;font-size:clamp(26px,3.4vw,42px);background:radial-gradient(circle at 40% 30%,#ff9a6b,#e0361e 60%,#8a1408);border:6px solid #5a0e04;box-shadow:0 8px 0 #5a0e04,0 0 50px #e0361e66}
 #buzzer:disabled{filter:grayscale(1);opacity:.55;box-shadow:none}
-.timer-big{display:inline-grid;place-items:center;min-width:110px;padding:10px 22px;border-radius:50px;font-size:clamp(38px,8vw,60px);color:var(--gold);background:#10142e;border:4px solid var(--gold);box-shadow:0 0 30px #ffd23e66}
+.timer-big{display:inline-grid;place-items:center;min-width:130px;padding:8px 24px;border-radius:50px;font-size:clamp(40px,7.5vh,80px);color:var(--gold);background:#10142e;border:4px solid var(--gold);box-shadow:0 0 30px #ffd23e66}
 .timer-big.danger{color:#ff8a9a;border-color:#ff5a6e}
 .timer-big.slow{color:#ff4a5a;border-color:#ff4a5a;animation:slowPulse .5s infinite alternate}
 @keyframes slowPulse{from{transform:scale(1)}to{transform:scale(1.22)}}
-.qbig{font-size:clamp(18px,4vw,30px);line-height:1.3;margin:10px 0}
-@media(min-width:900px){.qbig{font-size:clamp(32px,4.5vw,48px)}.card{padding:26px}}
-.ans{background:#1e2a55;border:2px dashed var(--neon);border-radius:12px;padding:10px 14px;color:var(--gold)}
-.qbanner{font-size:clamp(20px,4vw,40px);color:var(--ice);text-shadow:0 0 20px #9fe8ff66;animation:zoomIn .6s ease-out}
+.qbig{font-size:clamp(22px,3.4vw,46px);line-height:1.25;margin:8px 0}
+.ans{background:#1e2a55;border:2px dashed var(--neon);border-radius:12px;padding:12px 16px;color:var(--gold);font-size:clamp(16px,2vw,26px)}
+.qbanner{font-size:clamp(24px,4.2vw,52px);color:var(--ice);text-shadow:0 0 20px #9fe8ff66;animation:zoomIn .6s ease-out}
 @keyframes zoomIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
-.hintbox{background:#3a2a10;border:2px dashed #ffb03e;border-radius:12px;padding:12px;color:var(--gold);animation:zoomIn .5s;max-width:560px;margin:8px auto}
-.emojiline{font-size:clamp(40px,9vw,88px);line-height:1.4;margin:12px 0;letter-spacing:4px;filter:drop-shadow(0 0 18px #c77dff66)}
-.freebtn{font-size:clamp(18px,4vw,30px);padding:18px;border-radius:14px;border:3px dashed #5ecb63;color:#7dff9a;background:#123a1f;animation:freeGlow 1.4s infinite alternate;max-width:560px;margin:8px auto}
+.hintbox{background:#3a2a10;border:2px dashed #ffb03e;border-radius:12px;padding:12px;color:var(--gold);animation:zoomIn .5s;max-width:760px;margin:8px auto;font-size:clamp(18px,2.4vw,30px)}
+.emojiline{font-size:clamp(44px,10vw,110px);line-height:1.3;margin:8px 0;letter-spacing:4px;filter:drop-shadow(0 0 18px #c77dff66)}
+.freebtn{font-size:clamp(20px,3.4vw,42px);padding:16px;border-radius:14px;border:3px dashed #5ecb63;color:#7dff9a;background:#123a1f;animation:freeGlow 1.4s infinite alternate;max-width:700px;margin:6px auto}
 @keyframes freeGlow{from{box-shadow:0 0 10px #5ecb6633}to{box-shadow:0 0 40px #5ecb6699}}
-.whoans{font-size:clamp(18px,4vw,28px);padding:18px;border-radius:14px;border:3px solid #5ecb63;color:#7dff9a;background:#123a1f;max-width:560px;margin:8px auto}
-.revealbox{background:#0d1526;border-radius:18px;border:3px solid #2e3a6e;max-width:760px;margin:24px auto;padding:40px 20px;animation:rvIn .8s cubic-bezier(.2,1.4,.4,1)}
+.whoans{font-size:clamp(20px,3.4vw,42px);padding:14px;border-radius:14px;border:3px solid #5ecb63;color:#7dff9a;background:#123a1f;max-width:700px;margin:6px auto}
+.revealbox{background:#0d1526;border-radius:18px;border:3px solid #2e3a6e;max-width:820px;margin:18px auto;padding:34px 20px;animation:rvIn .8s cubic-bezier(.2,1.4,.4,1)}
 @keyframes rvIn{0%{transform:scale(.2) rotate(-8deg);opacity:0}60%{transform:scale(1.12) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(0)}}
-.rv-cat{font-size:clamp(26px,6vw,54px);letter-spacing:2px;text-transform:uppercase}
-.rv-val{font-size:clamp(48px,12vw,110px);color:#b8ff6e;margin:6px 0;text-shadow:0 0 40px #b8ff6e66}
-.rv-line{width:120px;height:4px;background:var(--gold);margin:10px auto;border-radius:2px;animation:lineGrow .8s .3s backwards}
+.rv-cat{font-size:clamp(30px,6.5vw,64px);letter-spacing:2px;text-transform:uppercase}
+.rv-val{font-size:clamp(60px,14vw,140px);color:#b8ff6e;margin:4px 0;text-shadow:0 0 40px #b8ff6e66}
+.rv-line{width:140px;height:5px;background:var(--gold);margin:10px auto;border-radius:2px;animation:lineGrow .8s .3s backwards}
 @keyframes lineGrow{from{width:0}}
-.rv-small{color:#8a94c8;letter-spacing:3px;font-size:12px;text-transform:uppercase}
-.verdictbox{max-width:760px;margin:16px auto;border-radius:18px;padding:30px 20px;animation:rvIn .7s cubic-bezier(.2,1.4,.4,1)}
+.rv-small{color:#8a94c8;letter-spacing:3px;font-size:clamp(12px,1.5vw,18px);text-transform:uppercase}
+.verdictbox{max-width:820px;margin:12px auto;border-radius:18px;padding:24px 20px;animation:rvIn .7s cubic-bezier(.2,1.4,.4,1)}
 .verdictbox.ok{background:#0f2a16;border:4px solid #5ecb63}
 .verdictbox.no{background:#2a0f16;border:4px solid #ff5a6e}
-.vd-big{font-size:clamp(30px,8vw,64px)}
+.vd-big{font-size:clamp(40px,9vw,92px)}
 .verdictbox.ok .vd-big{color:#7dff9a;text-shadow:0 0 30px #5ecb6688}
 .verdictbox.no .vd-big{color:#ff8a9a;text-shadow:0 0 30px #ff5a6e88}
-.ansbox{background:#0d1526;border:3px dashed var(--gold);border-radius:14px;padding:14px 18px;font-size:clamp(20px,4.5vw,34px);color:var(--gold);max-width:640px;margin:14px auto;animation:zoomIn .6s .3s backwards}
-.expbox{background:#0d1526;border:2px dashed #9fe8ff;border-radius:14px;padding:14px 18px;color:var(--ice);max-width:640px;margin:12px auto;animation:zoomIn .6s .4s backwards;line-height:1.4}
-.imgbox{max-width:520px;margin:10px auto;border-radius:16px;border:4px solid var(--pur);overflow:hidden;background:#0d1526;animation:zoomIn .6s}
-.imgbox img{width:100%;display:block;margin-bottom:2px;max-height:340px;object-fit:cover}
-.imglabel{font-size:11px;letter-spacing:2px;color:#8a94c8;padding:4px 0;text-transform:uppercase}
-.optgrid{display:grid;gap:8px;max-width:520px;margin:12px auto}
-.optbtn{font-size:clamp(15px,2.6vw,20px);padding:14px;background:#1e2a55;border:2px solid #3d4f9a;border-radius:12px;text-align:left}
+.ansbox{background:#0d1526;border:3px dashed var(--gold);border-radius:14px;padding:14px 20px;font-size:clamp(24px,4.5vw,46px);color:var(--gold);max-width:760px;margin:12px auto;animation:zoomIn .6s .3s backwards}
+.expbox{background:#0d1526;border:2px dashed #9fe8ff;border-radius:14px;padding:14px 18px;color:var(--ice);max-width:760px;margin:10px auto;animation:zoomIn .6s .4s backwards;line-height:1.4;font-size:clamp(16px,2vw,26px)}
+.imgbox{max-width:640px;margin:8px auto;border-radius:16px;border:4px solid var(--pur);overflow:hidden;background:#0d1526;animation:zoomIn .6s}
+.imgbox img{width:100%;display:block;margin-bottom:2px;max-height:30vh;object-fit:cover}
+.imglabel{font-size:12px;letter-spacing:2px;color:#8a94c8;padding:4px 0;text-transform:uppercase}
+.optgrid{display:grid;gap:10px;max-width:780px;margin:10px auto}
+.optbtn{font-size:clamp(18px,2.6vw,30px);padding:14px 20px;background:#1e2a55;border:2px solid #3d4f9a;border-radius:12px;text-align:left}
 .optbtn.right{background:linear-gradient(180deg,#7dff9a55,#2e9c4655);border-color:#5ecb63}
 .optbtn.wrong{background:linear-gradient(180deg,#ff8a9a55,#d43a5555);border-color:#ff5a6e}
 .optbtn:disabled{opacity:.75}
-.diffwrap{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
-.scenebox{position:relative;width:min(46vw,340px);aspect-ratio:4/3;background:linear-gradient(160deg,#22306b,#141a33);border:3px solid var(--pur);border-radius:12px;overflow:hidden}
-.scenelbl{position:absolute;top:4px;left:8px;font-size:10px;letter-spacing:2px;color:#8a94c8}
+.diffwrap{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.scenebox{position:relative;width:min(44vw,400px);aspect-ratio:4/3;background:linear-gradient(160deg,#22306b,#141a33);border:3px solid var(--pur);border-radius:12px;overflow:hidden}
+.scenelbl{position:absolute;top:4px;left:8px;font-size:12px;letter-spacing:2px;color:#8a94c8}
 .sitem{position:absolute;transform:translate(-50%,-50%);line-height:1}
-.ring{position:absolute;transform:translate(-50%,-50%);border:3px dashed #ff5a6e;border-radius:50%;width:54px;height:54px;box-shadow:0 0 14px #ff5a6e88;animation:pulse .6s infinite alternate}
-.difflist{max-width:640px;margin:10px auto;text-align:left;color:#ffd28a;background:#0d1526;border:2px dashed #ffb03e;border-radius:12px;padding:12px 16px;line-height:1.6}
+.ring{position:absolute;transform:translate(-50%,-50%);border:3px dashed #ff5a6e;border-radius:50%;width:60px;height:60px;box-shadow:0 0 14px #ff5a6e88;animation:pulse .6s infinite alternate}
+.difflist{max-width:760px;margin:8px auto;text-align:left;color:#ffd28a;background:#0d1526;border:2px dashed #ffb03e;border-radius:12px;padding:12px 16px;line-height:1.6;font-size:clamp(15px,1.9vw,24px)}
 #fire-ov{position:fixed;inset:0;z-index:90;pointer-events:none}
-.fire-text{position:absolute;top:26%;left:50%;transform:translate(-50%,-50%);font-size:clamp(26px,7vw,64px);color:var(--gold);text-shadow:0 0 30px #ff6a1ecc;white-space:nowrap;animation:fireIn .6s cubic-bezier(.2,1.6,.4,1)}
+.fire-text{position:absolute;top:26%;left:50%;transform:translate(-50%,-50%);font-size:clamp(28px,7.5vw,78px);color:var(--gold);text-shadow:0 0 30px #ff6a1ecc;white-space:nowrap;animation:fireIn .6s cubic-bezier(.2,1.6,.4,1)}
 #fire-ov.lvl3 .fire-text{color:#fff;text-shadow:0 0 50px #ffd23eff,0 0 150px #ff3a0eff;animation:fireIn .6s cubic-bezier(.2,1.6,.4,1),fireShake .25s infinite}
 @keyframes fireIn{from{transform:translate(-50%,-50%) scale(0);opacity:0}to{transform:translate(-50%,-50%) scale(1)}}
 @keyframes fireShake{0%,100%{margin-left:-6px}50%{margin-left:6px}}
@@ -121,14 +121,14 @@ textarea{width:100%;resize:vertical}
 .cfp{position:absolute;top:-40px;animation:fireFall linear forwards}
 /* ===== КОТ В МЕШКЕ ===== */
 #cat-ov{position:fixed;inset:0;z-index:92;background:#0a0f24f2;display:grid;place-items:center;text-align:center;overflow:hidden}
-.catbox-big{font-size:clamp(120px,30vw,280px);line-height:1;animation:catShake .3s linear infinite;filter:drop-shadow(0 0 40px #ff5a6e88)}
+.catbox-big{font-size:clamp(130px,34vh,300px);line-height:1;animation:catShake .3s linear infinite;filter:drop-shadow(0 0 40px #ff5a6e88)}
 @keyframes catShake{0%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}100%{transform:rotate(-6deg)}}
-.catmsg{font-size:clamp(24px,6vw,48px);color:var(--ice);margin-top:10px}
-.catplate{max-width:640px;margin:0 auto;border-radius:20px;padding:30px 24px;animation:rvIn .7s cubic-bezier(.2,1.4,.4,1)}
-.catplate .ci{font-size:clamp(50px,12vw,100px)}
-.catplate .cn{font-size:clamp(26px,6vw,54px);letter-spacing:2px}
-.catplate .cv{font-size:clamp(40px,10vw,90px)}
-.catplate .cs{margin-top:8px;color:#b8c0e8}
+.catmsg{font-size:clamp(26px,6.5vw,60px);color:var(--ice);margin-top:10px}
+.catplate{max-width:760px;margin:0 auto;border-radius:20px;padding:28px 24px;animation:rvIn .7s cubic-bezier(.2,1.4,.4,1)}
+.catplate .ci{font-size:clamp(56px,14vh,120px)}
+.catplate .cn{font-size:clamp(30px,6.5vw,64px);letter-spacing:2px}
+.catplate .cv{font-size:clamp(42px,10vw,100px)}
+.catplate .cs{margin-top:8px;color:#b8c0e8;font-size:clamp(15px,2vw,26px)}
 .catplate.ok{background:#0f2a16;border:4px solid #5ecb63}.catplate.ok .cn,.catplate.ok .cv{color:#7dff9a;text-shadow:0 0 26px #5ecb6688}
 .catplate.snow{background:#0f1e33;border:4px solid #9fe8ff}.catplate.snow .cn,.catplate.snow .cv{color:#9fe8ff}
 .catplate.boom{background:#2a0f16;border:4px solid #ff5a6e}.catplate.boom .cn,.catplate.boom .cv{color:#ff8a9a;text-shadow:0 0 26px #ff5a6e88}
@@ -137,27 +137,31 @@ textarea{width:100%;resize:vertical}
 body.shaking{animation:bodyShake .35s linear infinite}
 @keyframes bodyShake{0%,100%{transform:translate(0,0)}25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-4px)}75%{transform:translate(-3px,-3px)}}
 .cat-part{position:absolute;top:-40px;animation:fireFall linear forwards}
-.link-box{background:#1e2a55;border:2px solid #3d4f9a;border-radius:12px;padding:10px;word-break:break-all;font-size:13px}
+.link-box{background:#1e2a55;border:2px solid #3d4f9a;border-radius:12px;padding:10px;word-break:break-all;font-size:14px}
 .qr{background:#fff;border-radius:14px;padding:10px;display:inline-block}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#141a33f0;border:2px solid var(--pur);border-radius:12px;padding:10px 18px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw;text-align:center;font-size:18px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#141a33f0;border:2px solid var(--pur);border-radius:12px;padding:12px 22px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw;text-align:center;font-size:clamp(18px,2.2vw,26px)}
 #toast.show{opacity:1}
-#dbstatus{position:sticky;top:0;z-index:98;padding:8px 14px;font-size:13px;text-align:center;margin-bottom:8px;border-radius:0 0 12px 12px}
+#dbstatus{position:sticky;top:0;z-index:98;padding:6px 14px;font-size:14px;text-align:center;margin-bottom:4px;border-radius:0 0 12px 12px}
 #dbstatus.ok{background:#123a1f;color:#7dff9a}
 #dbstatus.bad{background:#3a1220;color:#ff9aa8}
-.tag{display:inline-block;background:var(--gold);color:#4a2c05;border-radius:8px;padding:2px 10px;font-size:11px}
-.roundtag{display:inline-block;background:var(--red);color:#fff;border-radius:8px;padding:4px 14px;font-size:16px;margin-bottom:6px}
-.bidchip{background:#1e2a55;border:2px solid #3d4f9a;border-radius:12px;padding:8px 14px}
+.tag{display:inline-block;background:var(--gold);color:#4a2c05;border-radius:8px;padding:3px 12px;font-size:clamp(13px,1.6vw,20px)}
+.roundtag{display:inline-block;background:var(--red);color:#fff;border-radius:8px;padding:5px 18px;font-size:clamp(16px,2vw,26px);margin-bottom:4px}
+.bidchip{background:#1e2a55;border:2px solid #3d4f9a;border-radius:12px;padding:10px 18px;font-size:clamp(18px,2.2vw,28px)}
 .bidchip.top{border-color:var(--gold);color:var(--gold)}
 .mono{font-family:monospace}
 .acat{background:#1a2050;border:2px solid #3d4f9a;border-radius:14px;padding:12px;margin:10px 0;text-align:left}
 .aq{background:#0d1526;border:2px dashed #3d4f9a;border-radius:10px;padding:8px;margin:8px 0}
-.aq label{font-size:11px;color:#8a94c8;display:block;margin:4px 0 2px}
+.aq label{font-size:12px;color:#8a94c8;display:block;margin:4px 0 2px}
 .imgprev{max-height:110px;border-radius:8px;margin-top:4px;display:block}
 .imgthumb{display:inline-block;margin:4px;text-align:center}
 .adm-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 @media(max-width:600px){.adm-grid{grid-template-columns:1fr}}
 .optline{display:flex;gap:6px;align-items:center;margin:2px 0}
 .optline input{flex:1}
+/* ===== ЭКРАН ВОПРОСА: компактно, влезает на ТВ без прокрутки ===== */
+#s-question{display:flex;flex-direction:column}
+#qs-host-ctrl button,#bd-host-ctrl button{font-size:clamp(15px,1.8vw,24px)}
+#qs-status{font-size:clamp(16px,2vw,26px)}
 </style>
 </head>
 <body>
@@ -172,26 +176,28 @@ body.shaking{animation:bodyShake .35s linear infinite}
 <div id="s-home" class="card center">
  <div class="deco-big">🎅🎄🎁❄️🔔</div>
  <h1>НОВОГОДНЯЯ ВИКТОРИНА</h1>
- <p style="color:#b8c0e8">Живая игра: ведущий + игроки + телевизор • 3 раунда</p>
- <div style="max-width:420px;margin:14px auto">
-  <input id="in-name" maxlength="14" placeholder="Твоё имя">
+ <p style="color:#b8c0e8;font-size:clamp(15px,2vw,24px)">Живая игра: ведущий + игроки + телевизор • 3 раунда</p>
+ <div style="max-width:520px;margin:10px auto">
+  <input id="in-name" maxlength="14" placeholder="Твоё имя" style="font-size:clamp(16px,2vw,24px)">
   <div style="margin-top:10px"><button class="btn-p big" style="width:100%" onclick="createRoom()">СОЗДАТЬ КОМНАТУ (ВЕДУЩИЙ)</button></div>
   <div style="display:flex;gap:8px;margin-top:8px">
-   <input id="in-code" placeholder="4 цифры" maxlength="4" inputmode="numeric" class="mono" style="font-size:22px;text-align:center;letter-spacing:6px;flex:1">
-   <button class="btn-g" onclick="joinRoom()">ВОЙТИ</button>
+   <input id="in-code" placeholder="4 цифры" maxlength="4" inputmode="numeric" class="mono" style="font-size:clamp(20px,2.6vw,30px);text-align:center;letter-spacing:6px;flex:1">
+   <button class="btn-g big" onclick="joinRoom()">ВОЙТИ</button>
   </div>
-  <div style="margin-top:8px"><button class="btn-dark" style="width:100%" onclick="joinTV()">📺 РЕЖИМ ПРОСМОТРА (ТЕЛЕВИЗОР)</button></div>
+  <div style="margin-top:8px"><button class="btn-dark" style="width:100%;font-size:clamp(16px,2vw,24px)" onclick="joinTV()">📺 РЕЖИМ ПРОСМОТРА (ТЕЛЕВИЗОР)</button></div>
   <div style="margin-top:8px;display:flex;gap:8px">
    <button class="btn-dark" id="snd-btn" style="flex:1" onclick="toggleSnd()">🔊 ЗВУК: ВКЛ</button>
    <button class="btn-dark" style="flex:1" onclick="openAdmin()">🛠 АДМИН-ПАНЕЛЬ</button>
   </div>
+  <div style="margin-top:8px"><button class="btn-g" style="width:100%;font-size:clamp(16px,2vw,24px)" onclick="goFull()">⛶ ВО ВЕСЬ ЭКРАН (для телевизора)</button>
+  <p style="color:#8a94c8;font-size:13px;margin:6px 0 0">или нажми F11 на ноутбуке — картинка станет во весь экран</p></div>
  </div>
 </div>
 
 <div id="s-admin-pin" class="card center hidden">
  <h1>🛠 АДМИН-ПАНЕЛЬ</h1>
  <p style="color:#b8c0e8">Введи PIN (по умолчанию 1234)</p>
- <input id="pin-in" inputmode="numeric" maxlength="8" style="max-width:200px;text-align:center;font-size:24px;letter-spacing:6px" placeholder="••••">
+ <input id="pin-in" inputmode="numeric" maxlength="8" style="max-width:220px;text-align:center;font-size:26px;letter-spacing:6px" placeholder="••••">
  <div style="margin-top:12px"><button class="btn-g big" onclick="adminLogin()">ВОЙТИ</button></div>
  <div style="margin-top:12px"><button class="btn-dark" onclick="show('s-home')">НАЗАД</button></div>
 </div>
@@ -227,12 +233,12 @@ body.shaking{animation:bodyShake .35s linear infinite}
 </div>
 
 <div id="s-board" class="card center hidden">
- <div class="center" style="margin-bottom:6px"><span class="roundtag" id="bd-round"></span></div>
- <div class="center" style="margin-bottom:6px"><span class="tag" id="bd-picker"></span></div>
+ <div class="center" style="margin-bottom:4px"><span class="roundtag" id="bd-round"></span></div>
+ <div class="center" style="margin-bottom:4px"><span class="tag" id="bd-picker"></span></div>
  <div id="bd-big-view"><div class="bscroll"><div id="bd-table" class="qtable"></div></div></div>
- <div id="bd-guest-view" class="center hidden"><div id="bd-guest-msg" style="font-size:clamp(18px,4.5vw,26px);color:var(--ice);padding:10px 0"></div></div>
+ <div id="bd-guest-view" class="center hidden"><div id="bd-guest-msg" style="font-size:clamp(20px,4.5vw,34px);color:var(--ice);padding:10px 0"></div></div>
  <div id="bd-players" class="players-row"></div>
- <div id="bd-host-ctrl" class="hidden center" style="margin-top:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+ <div id="bd-host-ctrl" class="hidden center" style="margin-top:6px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
   <button class="btn-dark" onclick="setTurnMode('host')">ВЫБИРАЕТ ВЕДУЩИЙ</button>
   <button class="btn-dark" onclick="setTurnMode('lowest')">ВЫБИРАЕТ САМЫЙ БЕДНЫЙ</button>
   <button class="btn-p" onclick="manualPick()">НАЗНАЧИТЬ ВЫБИРАЮЩЕГО</button>
@@ -245,14 +251,14 @@ body.shaking{animation:bodyShake .35s linear infinite}
 </div>
 
 <div id="s-auction" class="card center hidden">
- <div class="tag" id="au-tag"></div>
+ <div class="tag" id="au-tag" style="font-size:clamp(16px,2vw,26px)"></div>
  <div class="qbig" id="au-text"></div>
  <div id="au-img" class="imgbox hidden"></div>
- <p id="au-hint" style="color:#b8c0e8"></p>
+ <p id="au-hint" style="color:#b8c0e8;font-size:clamp(15px,2vw,24px)"></p>
  <div id="au-bids" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0"></div>
  <div id="au-player-ctrl" class="hidden" style="margin-top:8px">
   <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-   <input id="au-input" type="number" min="1" max="99" inputmode="numeric" placeholder="Сколько назовёшь?" style="width:160px;text-align:center">
+   <input id="au-input" type="number" min="1" max="99" inputmode="numeric" placeholder="Сколько назовёшь?" style="width:200px;text-align:center;font-size:clamp(18px,2.2vw,28px)">
    <button class="btn-p" onclick="placeBid()">ПОСТАВИТЬ</button>
   </div>
   <div style="margin-top:8px"><button class="btn-g big" id="au-done">ВСЁ, БОЛЬШЕ НЕ ДАМ</button></div>
@@ -262,20 +268,20 @@ body.shaking{animation:bodyShake .35s linear infinite}
 
 <div id="s-question" class="card center hidden">
  <div class="qbanner" id="qs-banner"></div>
- <div class="tag" id="qs-tag"></div>
+ <div class="tag" id="qs-tag" style="margin-top:4px"></div>
  <div class="qbig" id="qs-text"></div>
  <div id="qs-emo" class="emojiline hidden"></div>
  <div id="qs-img" class="imgbox hidden"></div>
  <div id="qs-opts" class="optgrid"></div>
  <div id="qs-diff"></div>
  <div class="ans hidden" id="qs-ans"></div>
- <div style="margin:8px auto"><span class="timer-big" id="qs-timer">7</span></div>
+ <div style="margin:4px auto"><span class="timer-big" id="qs-timer">7</span></div>
  <div id="qs-hint" class="hintbox hidden"></div>
  <div id="qs-status" style="color:#b8c0e8"></div>
  <div id="qs-free" class="freebtn hidden">🔘 КНОПКА СВОБОДНА</div>
  <div id="qs-whoans" class="whoans hidden"></div>
- <div id="qs-player-ctrl" class="hidden" style="margin-top:12px"></div>
- <div id="qs-host-ctrl" class="hidden" style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+ <div id="qs-player-ctrl" class="hidden" style="margin-top:8px"></div>
+ <div id="qs-host-ctrl" class="hidden" style="margin-top:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
   <button class="btn-p" onclick="showHint()">💡 ПОДСКАЗКА</button>
   <button class="btn-g big" onclick="judge(true)">✓ ВЕРНО</button>
   <button class="btn-r big" onclick="judge(false)">✗ НЕВЕРНО</button>
@@ -286,14 +292,14 @@ body.shaking{animation:bodyShake .35s linear infinite}
 <div id="s-answer" class="card center hidden">
  <div id="an-verdict" class="verdictbox">
   <div class="vd-big" id="an-big"></div>
-  <div style="color:#b8c0e8" id="an-who"></div>
+  <div style="color:#b8c0e8;font-size:clamp(16px,2vw,26px)" id="an-who"></div>
  </div>
  <div id="an-emo" class="emojiline hidden"></div>
  <div id="an-img" class="imgbox hidden"></div>
  <div id="an-opts" class="optgrid"></div>
  <div id="an-diff"></div>
  <div id="an-answrap"></div>
- <div class="rv-small" style="margin-top:10px">СЕЙЧАС ВЕРНЁМСЯ К ТАБЛО...</div>
+ <div class="rv-small" style="margin-top:8px">СЕЙЧАС ВЕРНЁМСЯ К ТАБЛО...</div>
 </div>
 
 <div id="s-end" class="card center hidden">
@@ -318,6 +324,12 @@ dbStatus('⏳ Проверяю базу...',true);
 db.ref('rooms').limitToFirst(1).once('value').then(function(){dbStatus('✓ БАЗА ПОДКЛЮЧЕНА — можно играть!',true)}).catch(function(e){dbStatus('✗ ОШИБКА БАЗЫ: '+((e&&e.code)||e.message)+' — проверь Rules в Firebase',false)});
 window.addEventListener('unhandledrejection',function(ev){var e=ev.reason||{};dbStatus('✗ ОШИБКА: '+((e&&e.code)||e.message||e),false)});
 function cleanPatch(p){return JSON.parse(JSON.stringify(p))}
+function goFull(){
+ var el=document.documentElement;
+ if(el.requestFullscreen)el.requestFullscreen().catch(function(){});
+ else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
+ else toast('Браузер не дал войти в полный экран — нажми F11');
+}
 var SND=(localStorage.getItem('nq_snd')||'1')==='1',AC=null;
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}return AC}
 function tone(f,d,type,vol,when){var c=ac();if(!c||!SND)return;var o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.value=vol||0.15;o.connect(g);g.connect(c.destination);var t=c.currentTime+(when||0);o.start(t);o.stop(t+(d||0.2))}
@@ -658,7 +670,7 @@ function render(r){
  if(r.state==='answer'&&(r.verdictAt||0)>shownAnswer){shownAnswer=r.verdictAt;if(r.verdictOk)sndWin();else sndFail()}
  if(r.state==='board'&&r.lastVerdict&&(r.verdictAt||0)>shownVerdict){shownVerdict=r.verdictAt;toast((r.verdictOk?'✓ ':'✗ ')+r.lastVerdict+(r.verdictWho?' — '+r.verdictWho:''))}
  if(r.fire&&(r.fire.at||0)>shownFire&&(r.fire.at||0)>Date.now()-6000){shownFire=r.fire.at||0;showFire(r.fire.count||5,r.fire.name||'')}
- if(r.state==='lobby'){show('s-lobby');$('lob-title').textContent=r.hostId===UID?'КОМНАТА СОЗДАНА 🎄':(IS_TV?'ТЫ — ЭКРАН 📺':'ТЫ В КОМНАТЕ!');$('lob-code').textContent='КОД: '+r.code;var link=location.origin+location.pathname+'?room='+r.code;$('lob-link').textContent=link;$('lob-qr').src='https://api.qrserver.com/v1/create-qr-code/?size=160x160&data='+encodeURIComponent(link);$('lob-players').innerHTML=playerList(r).map(function(p){return '<div class="tag" style="font-size:13px">'+(p.tv?'📺 ':(p.id===r.hostId?'👑 ':'🎅 '))+esc(p.name)+'</div>'}).join('');$('lob-host-ctrl').classList.toggle('hidden',!(r.hostId===UID&&!IS_TV));return}
+ if(r.state==='lobby'){show('s-lobby');$('lob-title').textContent=r.hostId===UID?'КОМНАТА СОЗДАНА 🎄':(IS_TV?'ТЫ — ЭКРАН 📺':'ТЫ В КОМНАТЕ!');$('lob-code').textContent='КОД: '+r.code;var link=location.origin+location.pathname+'?room='+r.code;$('lob-link').textContent=link;$('lob-qr').src='https://api.qrserver.com/v1/create-qr-code/?size=160x160&data='+encodeURIComponent(link);$('lob-players').innerHTML=playerList(r).map(function(p){return '<div class="tag" style="font-size:14px">'+(p.tv?'📺 ':(p.id===r.hostId?'👑 ':'🎅 '))+esc(p.name)+'</div>'}).join('');$('lob-host-ctrl').classList.toggle('hidden',!(r.hostId===UID&&!IS_TV));return}
  if(r.state==='end'){show('s-end');renderEnd(r);return}
  if(r.state==='reveal'){show('s-reveal');renderReveal(r);return}
  if(r.state==='answer'){show('s-answer');renderAnswer(r);return}
@@ -724,7 +736,7 @@ function renderBoard(r){
   }).join('');
   return '<div class="qrow"><div class="qcat">'+(c.ico||'')+'<br>'+(c.name||'')+'</div>'+cells+'</div>';
  }).join('');
- /* строка КОТА В МЕШКЕ — под всеми клетками, по коробке на каждую цену */
+ /* строка КОТА В МЕШКЕ — под всеми клетками */
  var catUsed=r.board&&r.board.cat?r.board.cat:{};
  rows+='<div class="qrow"><div class="qcat">🎁<br>КОТ В МЕШКЕ</div>'+
   [200,400,600,800,1000].map(function(v){
@@ -739,14 +751,14 @@ function renderBoard(r){
 function pCard(p,r,santaGlow){
  var cls=(p.id===r.picker?' picker':'')+(p.id===r.buzzed?' buzz':'')+(santaGlow?' gilded':'');
  var st=p.streak>=2?'<div class="streak">🔥 серия: '+p.streak+'</div>':'';
- var frozen=p.frozen?'<div style="color:#6ecbff;font-size:11px">❄️ ПРОПУСТИТ ВОПРОС</div>':'';
+ var frozen=p.frozen?'<div style="color:#6ecbff;font-size:12px">❄️ ПРОПУСТИТ ВОПРОС</div>':'';
  var adj=(IS_HOST&&!IS_TV)?'<div class="adjrow"><button class="btn-g" onclick="adjScore(\''+p.id+'\',1)">+ балл</button><button class="btn-r" onclick="adjScore(\''+p.id+'\',-1)">− балл</button></div>':'';
  return '<div class="pcard'+cls+'">'+(p.frozen?'❄️ ':'')+'<b>'+esc(p.name)+'</b><div class="score'+(p.score<0?' neg':'')+'">'+p.score+'</div>'+st+frozen+'</div>'+adj;
 }
 function renderEnd(r){
  var ps=realPlayers(r);
  $('end-title').textContent='ФИНАЛ! ВСЕ 3 РАУНДА ПРОЙДЕНЫ!';
- $('end-podium').innerHTML=ps.map(function(p,i){return '<div class="pcard'+(i===0?' winner':'')+'" style="margin:8px auto;max-width:280px"><b>'+(i===0?'🏆 ':'')+(i+1)+' место: '+esc(p.name)+'</b><div class="score'+(p.score<0?' neg':'')+'">'+p.score+'</div><div class="streak">🔥 лучшая серия: '+p.streak+'</div></div>'}).join('')||'<p>Игроков не было</p>';
+ $('end-podium').innerHTML=ps.map(function(p,i){return '<div class="pcard'+(i===0?' winner':'')+'" style="margin:8px auto;max-width:320px"><b>'+(i===0?'🏆 ':'')+(i+1)+' место: '+esc(p.name)+'</b><div class="score'+(p.score<0?' neg':'')+'">'+p.score+'</div><div class="streak">🔥 лучшая серия: '+p.streak+'</div></div>'}).join('')||'<p>Игроков не было</p>';
  var box=$('end-confetti');
  if(!box.dataset.done){box.dataset.done='1';var em=['🎉','✨','🎊','⭐','❄️','🎁'];for(var i=0;i<50;i++){var e=document.createElement('div');e.className='cfp';e.textContent=em[Math.floor(Math.random()*em.length)];e.style.left=Math.random()*100+'vw';e.style.animationDuration=(2+Math.random()*3)+'s';e.style.animationDelay=(Math.random()*2)+'s';e.style.fontSize=(16+Math.random()*22)+'px';box.appendChild(e)}}
  sndFanfare(20);
@@ -817,8 +829,7 @@ function renderQuestion(r){
  if(q.imgs&&q.imgs.length){imgBox.classList.remove('hidden');imgBox.innerHTML=galleryHTML(q.imgs)}
  else{imgBox.classList.add('hidden');imgBox.innerHTML=''}
  if(isDiff&&D)diffBox.innerHTML=diffPanelsHTML(D,false);
- /* варианты видны всем сразу — на ТВ, у ведущего и у игроков;
-    нажимать может только тот, кто занял кнопку */
+ /* варианты видны всем сразу — на ТВ, у ведущего и у игроков */
  var showOpts=hasOpts;
  if(showOpts){
   optBox.innerHTML=qOpts.map(function(o,i){
@@ -841,8 +852,7 @@ function renderQuestion(r){
   var mine=r.buzzed===UID;
   var iFailed=!!failed[UID];
   var buzzText=iFailed?'Ты уже ошибся — теперь ждём других!':(myFrozen?'❄️ Ты заморожен — пропускаешь этот вопрос!':'');
-  /* кнопка появляется только когда пауза на чтение закончилась */
-  $('qs-player-ctrl').innerHTML=(r.open?'<button id="buzzer" onclick="pressBuzzer()"'+((r.buzzed||iFailed||myFrozen)?' disabled':'')+'>'+(isCat?'ВСКРЫТЬ КОРОБКУ!':'ЗАНЯТЬ!')+'</button>':'<p style="color:#ffd23e">📖 Читай вопрос — кнопка появится через несколько секунд!</p>')+(mine?'<p style="color:#7dff9a">Ты первый! '+(isCat?'Коробка открывается...':(hasOpts?'Выбирай вариант!':'Отвечай вслух!'))+'</p>':(buzzText?'<p style="color:#ff8a9a">'+buzzText+'</p>':''));
+  $('qs-player-ctrl').innerHTML=(r.open?'<button id="buzzer" onclick="pressBuzzer()"'+((r.buzzed||iFailed||myFrozen)?' disabled':'')+'>'+(isCat?'ВСКРЫТЬ КОРОБКУ!':'ЗАНЯТЬ!')+'</button>':'<p style="color:#ffd23e;font-size:clamp(18px,2.6vw,32px)">📖 Читай вопрос — кнопка появится через несколько секунд!</p>')+(mine?'<p style="color:#7dff9a;font-size:clamp(16px,2vw,26px)">Ты первый! '+(isCat?'Коробка открывается...':(hasOpts?'Выбирай вариант!':'Отвечай вслух!'))+'</p>':(buzzText?'<p style="color:#ff8a9a;font-size:clamp(16px,2vw,26px)">'+buzzText+'</p>':''));
  }else{$('qs-player-ctrl').classList.add('hidden');$('qs-player-ctrl').innerHTML=''}
  if(realHint&&r.hintShown&&!isCat){$('qs-hint').classList.remove('hidden');$('qs-hint').textContent='💡 '+realHint}else{$('qs-hint').classList.add('hidden')}
  if(IS_TV){
@@ -873,9 +883,8 @@ function renderQuestion(r){
    }
   }else if(!rr.buzzed){
    if(!rr.open){
-    /* пауза на чтение: таймер обратного отсчёта до появления кнопки */
     var rl=Math.max(0,Math.ceil(((rr.lockUntil||0)-Date.now())/1000));
-    T.textContent=rl||'💡';T.classList.toggle('danger',false);T.classList.toggle('slow',false);
+    T.textContent=rl||'💡';
     S.textContent='📖 Читай вопрос — кнопка появится через '+rl+' сек';
    }else{
     var left2=Math.max(0,Math.ceil(((rr.openAt||0)+20000-Date.now())/1000));
@@ -907,7 +916,6 @@ function rollEffect(){
  for(var i=0;i<CAT_EFF.length;i++){acc+=CAT_EFF[i].w;if(x<acc)return CAT_EFF[i]}
  return CAT_EFF[0];
 }
-/* ведущий (или выбирающий игрок) кликает клетку кота — как обычный вопрос */
 async function pickCat(v){
  if(!ROOM||!curRoom)return;
  var ref=db.ref('rooms/'+ROOM),r=curRoom;
@@ -918,7 +926,6 @@ async function pickCat(v){
  patch=cleanPatch(patch);
  try{await ref.update(patch);toast('🎁 КОТ В МЕШКЕ • '+v+' — ВЫБРАНО!')}catch(e){dbStatus('✗ ОШИБКА ВЫБОРА: '+((e&&e.code)||e.message),false)}
 }
-/* первый нажавший платит цену и запускает вскрытие */
 async function catOpenNow(){
  var r=curRoom;if(!r||!r.curQ||r.curQ.type!=='cat')return;
  var ref=db.ref('rooms/'+ROOM),v=r.curQ.v;
@@ -929,7 +936,6 @@ async function catOpenNow(){
  sndAlarm();
  toast('🎁 Ты вскрыл кота за '+v+'! Открываем...');
 }
-/* эффект применяет открывший; транзакция не даёт применить дважды */
 async function resolveCat(){
  var r=curRoom,cat=r.cat;
  if(!cat||cat.state!=='opening')return;
@@ -956,7 +962,6 @@ async function resolveCat(){
  await ref.update(cleanPatch({cat:{val:val,state:'result',claimedBy:who,openedBy:who,effect:eff.id,eico:eff.ico,ename:eff.name,ecls:eff.cls,esub:sub,openingUntil:0,resultUntil:Date.now()+5000}}));
  toast((eff.ico||'')+' '+eff.name+' — '+sub);
 }
-/* оверлей: 2 сек тряска → результат 5 сек */
 function showCatOverlay(r){
  var ov=$('cat-ov'),inner=$('cat-inner');
  var show=r&&r.cat&&(r.cat.state==='opening'||r.cat.state==='result');
@@ -1089,7 +1094,7 @@ async function judge(ok){
 }
 async function judgeSkip(){
  if(!ROOM||!curRoom)return;var r=curRoom;
- await db.ref('rooms/'+ROOM).update(cleanPatch({state:'answer',curAnswer:r.curQ?r.curQ.answer:'',curExp:r.curQ?(r.curQ.exp||''):'',curChoice:-1,lastVerdict:'ПРОПУЩЕНО',verdictOk:false,verdictWho:'',verdictAt:Date.now(),answerShowUntil:Date.now()+3500,buzzed:'',open:false,lockUntil:0,openAt:0,hintShown:false,failed:null}));
+ await db.ref('rooms/'+ROOM).update(cleanPatch({state:'answer',curAnswer:r.curQ?r.curQ.answer:'',curExp:r.curQ?(r.curQ.exp||''):'',curChoice:-1,lastVerdict:'ПРОПУСК',verdictOk:false,verdictWho:'',verdictAt:Date.now(),answerShowUntil:Date.now()+3500,buzzed:'',open:false,lockUntil:0,openAt:0,hintShown:false,failed:null}));
 }
 async function showHint(){
  if(!ROOM||!curRoom||curRoom.state!=='question')return;
@@ -1116,7 +1121,6 @@ setInterval(function(){
  if(!ROOM||!curRoom)return;
  var r=curRoom,ref=db.ref('rooms/'+ROOM);
  var t=r.curQ?r.curQ.type:'';
- /* КОТ: тряска 2 сек → результат 5 сек → обратно на табло */
  if(r.cat){
   var c=r.cat;
   if(c.state==='opening'&&Date.now()>=(c.openingUntil||0)){
