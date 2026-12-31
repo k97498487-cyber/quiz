@@ -120,7 +120,6 @@ textarea{width:100%;resize:vertical}
 @keyframes fireFall{to{transform:translateY(115vh) rotate(540deg);opacity:.2}}
 #end-confetti{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
 .cfp{position:absolute;top:-40px;animation:fireFall linear forwards}
-/* ===== КОТ В МЕШКЕ ===== */
 #cat-ov{position:fixed;inset:0;z-index:92;background:linear-gradient(160deg,#0d1b3a 0%,#1a0f3a 45%,#3a0f2e 100%);display:grid;place-items:center;text-align:center;overflow:hidden}
 .catbox-big{font-size:clamp(130px,34vh,300px);line-height:1;animation:catShake .3s linear infinite;filter:drop-shadow(0 0 40px #ff5a6e88)}
 @keyframes catShake{0%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}100%{transform:rotate(-6deg)}}
@@ -193,8 +192,7 @@ body.shaking{animation:bodyShake .35s linear infinite}
    <button class="btn-dark" id="snd-btn" style="flex:1" onclick="toggleSnd()">🔊 ЗВУК: ВКЛ</button>
    <button class="btn-dark" style="flex:1" onclick="openAdmin()">🛠 АДМИН-ПАНЕЛЬ</button>
   </div>
-  <div style="margin-top:8px"><button class="btn-g" style="width:100%;font-size:clamp(16px,2vw,24px)" onclick="goFull()">⛶ ВО ВЕСЬ ЭКРАН (для телевизора)</button>
-  <p style="color:#8a94c8;font-size:13px;margin:6px 0 0">или нажми F11 на ноутбуке</p></div>
+  <div style="margin-top:8px"><button class="btn-g" style="width:100%;font-size:clamp(16px,2vw,24px)" onclick="goFull()">⛶ ВО ВЕСЬ ЭКРАН (для телевизора)</button></div>
  </div>
 </div>
 
@@ -674,7 +672,6 @@ function render(r){
  if(r.state==='answer'&&(r.verdictAt||0)>shownAnswer){shownAnswer=r.verdictAt;if(r.verdictOk)sndWin();else sndFail()}
  if(r.state==='board'&&r.lastVerdict&&(r.verdictAt||0)>shownVerdict){shownVerdict=r.verdictAt;toast((r.verdictOk?'✓ ':'✗ ')+r.lastVerdict+(r.verdictWho?' — '+r.verdictWho:''))}
  if(r.fire&&(r.fire.at||0)>shownFire&&(r.fire.at||0)>Date.now()-6000){shownFire=r.fire.at||0;showFire(r.fire.count||5,r.fire.name||'')}
- /* оверлей кота работает на ЛЮБОМ экране: вскрытие запускается из состояния вопроса */
  showCatOverlay(r);
  if(r.state==='lobby'){show('s-lobby');$('lob-title').textContent=r.hostId===UID?'КОМНАТА СОЗДАНА 🎄':(IS_TV?'ТЫ — ЭКРАН 📺':'ТЫ В КОМНАТЕ!');$('lob-code').textContent='КОД: '+r.code;var link=location.origin+location.pathname+'?room='+r.code;$('lob-link').textContent=link;$('lob-qr').src='https://api.qrserver.com/v1/create-qr-code/?size=160x160&data='+encodeURIComponent(link);$('lob-players').innerHTML=playerList(r).map(function(p){return '<div class="tag" style="font-size:14px">'+(p.tv?'📺 ':(p.id===r.hostId?'👑 ':'🎅 '))+esc(p.name)+'</div>'}).join('');$('lob-host-ctrl').classList.toggle('hidden',!(r.hostId===UID&&!IS_TV));return}
  if(r.state==='end'){show('s-end');renderEnd(r);return}
@@ -963,7 +960,7 @@ async function catOpenNow(){
 }
 /* эффект применяет открывший; транзакция не даёт применить дважды.
    Ставка уже уплачена при вскрытии:
-   УЛОВ возвращает её и добавляет приз сверху (чистый итог +цена),
+   УЛОВ возвращает её и добавляет приз (чистый итог +цена),
    БУМ второй раз не вычитает — ставка уже сгорела (итог −цена) */
 async function resolveCat(){
  var r=curRoom,cat=r.cat;
@@ -1146,39 +1143,31 @@ $('btn-start').onclick=function(){
  if(r.turnMode==='lowest')picker=ps.slice().sort(function(a,b){return a.score-b.score})[0].id;
  db.ref('rooms/'+ROOM).update({state:'board',picker:picker,round:r.round||1});
 };
-/* таймер-автопилот */
+/* таймер-автопилот: выполняет ЛЮБОЕ устройство в комнате (кроме телевизора),
+   поэтому игра идёт, даже если ведущий закрыл вкладку */
 setInterval(function(){
- if(!ROOM||!curRoom)return;
+ if(!ROOM||!curRoom||IS_TV)return;
  var r=curRoom,ref=db.ref('rooms/'+ROOM);
  var t=r.curQ?r.curQ.type:'';
  /* КОТ: тряска 2 сек → результат 5 сек → назад на табло */
  if(r.cat){
   var c=r.cat;
-  if(c.state==='opening'&&Date.now()>=(c.openingUntil||0)){
-   if(c.claimedBy===UID&&!IS_TV)resolveCat().catch(function(){});
-   else if(IS_HOST&&!IS_TV)resolveCat().catch(function(){});
-  }
+  if(c.state==='opening'&&Date.now()>=(c.openingUntil||0))resolveCat().catch(function(){});
   if(c.state==='result'&&Date.now()>=(c.resultUntil||0)){
-   if(IS_HOST&&!IS_TV){
-    var back={state:'board',curQ:null,buzzed:'',open:false,picker:'',bids:null,failed:null};
-    back.cat={state:'done',val:0,claimedBy:'',openedBy:'',effect:'',eico:'',ename:'',ecls:'',esub:'',openingUntil:0,resultUntil:0};
-    ref.update(cleanPatch(back)).catch(function(){});
-   }
+   var back={state:'board',curQ:null,buzzed:'',open:false,picker:'',bids:null,failed:null};
+   back.cat={state:'done',val:0,claimedBy:'',openedBy:'',effect:'',eico:'',ename:'',ecls:'',esub:'',openingUntil:0,resultUntil:0};
+   ref.update(cleanPatch(back)).catch(function(){});
   }
  }
  if(r.state==='reveal'&&Date.now()>=(r.revealUntil||0)){
-  if(IS_HOST&&!IS_TV){
-   if(t==='auction')ref.update({state:'auction'}).catch(function(){});
-   else if(t==='cat')ref.update({state:'question',open:true,openAt:Date.now(),lockUntil:0,answerUntil:0,hintShown:false,failed:null}).catch(function(){});
-   else ref.update({state:'question',open:false,lockUntil:Date.now()+7000,openAt:0,answerUntil:0,hintShown:false,failed:null}).catch(function(){});
-  }
+  if(t==='auction')ref.update({state:'auction'}).catch(function(){});
+  else if(t==='cat')ref.update({state:'question',open:true,openAt:Date.now(),lockUntil:0,answerUntil:0,hintShown:false,failed:null}).catch(function(){});
+  else ref.update({state:'question',open:false,lockUntil:Date.now()+7000,openAt:0,answerUntil:0,hintShown:false,failed:null}).catch(function(){});
   return;
  }
  if(r.state==='answer'&&Date.now()>=(r.answerShowUntil||0)){
-  if(IS_HOST&&!IS_TV){
-   Object.keys(r.players||{}).forEach(function(id){if(r.players[id].frozen)ref.child('players/'+id+'/frozen').set(false)});
-   ref.update({state:'board',curQ:null,buzzed:'',open:false,picker:'',bids:null,hintShown:false,curAnswer:'',curExp:'',curChoice:-1,failed:null}).catch(function(){});
-  }
+  Object.keys(r.players||{}).forEach(function(id){if(r.players[id].frozen)ref.child('players/'+id+'/frozen').set(false)});
+  ref.update({state:'board',curQ:null,buzzed:'',open:false,picker:'',bids:null,hintShown:false,curAnswer:'',curExp:'',curChoice:-1,failed:null}).catch(function(){});
   return;
  }
  if(r.state==='question'&&t==='normal'&&!r.open&&Date.now()>=(r.lockUntil||0))ref.update({open:true,openAt:Date.now()}).catch(function(){});
@@ -1187,7 +1176,7 @@ setInterval(function(){
   else if(t==='emoji'||t==='photo'||t==='diff')ref.update(cleanPatch({state:'answer',curAnswer:r.curQ.answer||'',curExp:r.curQ.exp||'',curChoice:-1,lastVerdict:'НИКТО НЕ ОТВЕТИЛ',verdictOk:false,verdictWho:'',verdictAt:Date.now(),answerShowUntil:Date.now()+4500,open:false,hintShown:false,failed:null})).catch(function(){});
   else ref.update({hintShown:true}).catch(function(){});
  }
- if(IS_HOST&&!IS_TV&&r.state==='question'&&(t==='normal'||t==='emoji'||t==='photo'||t==='diff')&&r.buzzed&&r.answerUntil>0&&Date.now()>=(r.answerUntil||0)){
+ if(IS_HOST&&r.state==='question'&&(t==='normal'||t==='emoji'||t==='photo'||t==='diff')&&r.buzzed&&r.answerUntil>0&&Date.now()>=(r.answerUntil||0)){
   wrongAnswer(r.buzzed,r.curQ.v).catch(function(){});
  }
 },500);
