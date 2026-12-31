@@ -35,7 +35,6 @@ textarea{width:100%;resize:vertical}
 .big{font-size:clamp(18px,2.2vw,28px);padding:16px 24px}
 .center{text-align:center}
 .bscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
-/* ===== ТАБЛО: крупные клетки ===== */
 .qtable{display:grid;gap:8px;min-width:440px}
 .qrow{display:grid;gap:8px;align-items:stretch;grid-template-columns:minmax(88px,1.4fr) repeat(5,1fr)}
 .qcat{background:linear-gradient(180deg,#26336b,#141a33);border:2px solid #3d4f9a;border-radius:12px;display:grid;place-items:center;font-size:clamp(12px,1.6vw,21px);padding:8px 4px;text-align:center;line-height:1.25}
@@ -104,6 +103,10 @@ textarea{width:100%;resize:vertical}
 .optbtn.right{background:linear-gradient(180deg,#7dff9a55,#2e9c4655);border-color:#5ecb63}
 .optbtn.wrong{background:linear-gradient(180deg,#ff8a9a55,#d43a5555);border-color:#ff5a6e}
 .optbtn:disabled{opacity:.75}
+/* две колонки: фото слева, варианты справа */
+.qmedia{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap;margin:8px 0;justify-content:center}
+.qmedia .imgbox{flex:1 1 44%;max-width:640px;margin:0;align-self:center}
+.qmedia .optgrid{flex:1 1 44%;max-width:640px;margin:0;align-content:start}
 .diffwrap{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:8px 0}
 .scenebox{position:relative;width:min(44vw,400px);aspect-ratio:4/3;background:linear-gradient(160deg,#22306b,#141a33);border:3px solid var(--pur);border-radius:12px;overflow:hidden}
 .scenelbl{position:absolute;top:4px;left:8px;font-size:12px;letter-spacing:2px;color:#8a94c8}
@@ -158,7 +161,10 @@ body.shaking{animation:bodyShake .35s linear infinite}
 @media(max-width:600px){.adm-grid{grid-template-columns:1fr}}
 .optline{display:flex;gap:6px;align-items:center;margin:2px 0}
 .optline input{flex:1}
-/* ===== ЭКРАН ВОПРОСА: компактно, влезает на ТВ без прокрутки ===== */
+/* ставки аукциона: ведущий записывает вслух обещанное */
+.aurow{display:flex;gap:8px;align-items:center;margin:4px 0;justify-content:center}
+.aurow span{min-width:150px;text-align:right;font-size:clamp(16px,2vw,26px)}
+.aurow input{width:120px;text-align:center;font-size:clamp(16px,2vw,24px)}
 #s-question{display:flex;flex-direction:column}
 #qs-host-ctrl button,#bd-host-ctrl button{font-size:clamp(15px,1.8vw,24px)}
 #qs-status{font-size:clamp(16px,2vw,26px)}
@@ -252,18 +258,16 @@ body.shaking{animation:bodyShake .35s linear infinite}
 
 <div id="s-auction" class="card center hidden">
  <div class="tag" id="au-tag" style="font-size:clamp(16px,2vw,26px)"></div>
- <div class="qbig" id="au-text"></div>
- <div id="au-img" class="imgbox hidden"></div>
- <p id="au-hint" style="color:#b8c0e8;font-size:clamp(15px,2vw,24px)"></p>
- <div id="au-bids" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0"></div>
- <div id="au-player-ctrl" class="hidden" style="margin-top:8px">
-  <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-   <input id="au-input" type="number" min="1" max="99" inputmode="numeric" placeholder="Сколько назовёшь?" style="width:200px;text-align:center;font-size:clamp(18px,2.2vw,28px)">
-   <button class="btn-p" onclick="placeBid()">ПОСТАВИТЬ</button>
-  </div>
-  <div style="margin-top:8px"><button class="btn-g big" id="au-done">ВСЁ, БОЛЬШЕ НЕ ДАМ</button></div>
+ <div id="au-media">
+  <div id="au-img" class="imgbox hidden"></div>
+  <div class="qbig" id="au-text"></div>
  </div>
- <div id="au-host-ctrl" class="hidden" style="margin-top:10px"><button class="btn-g big" id="au-start" onclick="startAuction()">СТАРТ АУКЦИОНА (1 МИНУТА)</button></div>
+ <p id="au-hint" style="color:#b8c0e8;font-size:clamp(15px,2vw,24px)"></p>
+ <div id="au-bids"></div>
+ <div id="au-host-ctrl" class="hidden" style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+  <button class="btn-g big" id="au-start" onclick="startAuction()">🎮 СТАРТ — ИГРАЕТ ЛИДЕР</button>
+  <button class="btn-r" onclick="aucSkip()">⏭ НИКТО НЕ ХОЧЕТ</button>
+ </div>
 </div>
 
 <div id="s-question" class="card center hidden">
@@ -271,8 +275,10 @@ body.shaking{animation:bodyShake .35s linear infinite}
  <div class="tag" id="qs-tag" style="margin-top:4px"></div>
  <div class="qbig" id="qs-text"></div>
  <div id="qs-emo" class="emojiline hidden"></div>
- <div id="qs-img" class="imgbox hidden"></div>
- <div id="qs-opts" class="optgrid"></div>
+ <div id="qs-media">
+  <div id="qs-img" class="imgbox hidden"></div>
+  <div id="qs-opts" class="optgrid"></div>
+ </div>
  <div id="qs-diff"></div>
  <div class="ans hidden" id="qs-ans"></div>
  <div style="margin:4px auto"><span class="timer-big" id="qs-timer">7</span></div>
@@ -736,7 +742,6 @@ function renderBoard(r){
   }).join('');
   return '<div class="qrow"><div class="qcat">'+(c.ico||'')+'<br>'+(c.name||'')+'</div>'+cells+'</div>';
  }).join('');
- /* строка КОТА В МЕШКЕ — под всеми клетками */
  var catUsed=r.board&&r.board.cat?r.board.cat:{};
  rows+='<div class="qrow"><div class="qcat">🎁<br>КОТ В МЕШКЕ</div>'+
   [200,400,600,800,1000].map(function(v){
@@ -770,36 +775,53 @@ async function adjScore(id,sign){
  if(!v||v<=0){toast('Введи число больше 0');return}
  try{await db.ref('rooms/'+ROOM+'/players/'+id+'/score').transaction(function(x){return (x||0)+sign*v});toast((sign>0?'+':'−')+v+' → '+pname(r,id))}catch(e){dbStatus('✗ ОШИБКА БАЛЛОВ: '+((e&&e.code)||e.message),false)}
 }
+/* ===== АУКЦИОН: игроки говорят вслух, ведущий записывает ===== */
+var AU_PROM={},AU_KEY='';
 function renderAuction(r){
  var q=r.curQ;
  $('au-tag').textContent='🔨 АУКЦИОН • РОЗЫГРЫШ НА '+q.v+' БАЛЛОВ';
  $('au-text').textContent=q.text;
- var auImg=$('au-img');
- if(q.imgs&&q.imgs.length){auImg.classList.remove('hidden');auImg.innerHTML=galleryHTML(q.imgs)}
- else{auImg.classList.add('hidden');auImg.innerHTML=''}
- var bids=r.bids||{},ps=realPlayers(r);
- var allDone=ps.length>0&&ps.every(function(p){return bids[p.id]&&bids[p.id].done});
- var sorted=Object.keys(bids).map(function(id){var b=bids[id];return {id:id,v:b.v,done:b.done,t:b.t}}).sort(function(a,b){return b.v-a.v||(a.t||0)-(b.t||0)});
- var top=sorted[0];
- $('au-bids').innerHTML=sorted.map(function(b){return '<div class="bidchip'+(top&&b.id===top.id?' top':'')+'">'+esc(pname(r,b.id)||'?')+': '+b.v+'</div>'}).join('')||'<p style="color:#8a94c8">Ставок пока нет</p>';
- if(IS_HOST&&!IS_TV){$('au-player-ctrl').classList.add('hidden');$('au-host-ctrl').classList.remove('hidden');$('au-start').disabled=!allDone;var ready=Object.keys(bids).filter(function(id){return bids[id].done}).length;$('au-hint').textContent=allDone?'Все сделали ставки — стартуй! (Побеждает самая большая ставка)':'Жди, пока все сделают ставки ('+ready+' из '+ps.length+' готовы)'}
- else{$('au-host-ctrl').classList.add('hidden');if(IS_TV){$('au-player-ctrl').classList.add('hidden');$('au-hint').textContent='Телевизор: игроки торгуются вслух!'}else{$('au-player-ctrl').classList.remove('hidden');var my=bids[UID];$('au-done').textContent=my&&my.done?'✓ ТЫ ГОТОВ (ждём остальных)':'ВСЁ, БОЛЬШЕ НЕ ДАМ';$('au-done').disabled=my&&my.done;$('au-hint').textContent='Обещай вслух, сколько назовёшь за минуту. Самая большая ставка играет!'}}
+ var auImg=$('au-img'),haveImg=q.imgs&&q.imgs.length;
+ if(haveImg){auImg.classList.remove('hidden');auImg.innerHTML=galleryHTML(q.imgs);$('au-media').classList.add('qmedia')}
+ else{auImg.classList.add('hidden');auImg.innerHTML='';$('au-media').classList.remove('qmedia')}
+ var ps=realPlayers(r);
+ var isHostReal=IS_HOST&&!IS_TV;
+ if(isHostReal){
+  var key=ROOM+':'+q.v;
+  if(AU_KEY!==key){AU_KEY=key;AU_PROM={}}
+  $('au-host-ctrl').classList.remove('hidden');
+  $('au-bids').innerHTML=ps.map(function(p){
+   var val=AU_PROM[p.id]!==undefined?AU_PROM[p.id]:'';
+   return '<div class="aurow"><span>'+esc(p.name)+'</span><input id="au-in-'+p.id+'" type="number" min="1" inputmode="numeric" value="'+val+'" placeholder="обещал"><button class="btn-g btn-sm" onclick="setProm(\''+p.id+'\')">✓</button></div>';
+  }).join('');
+  $('au-hint').textContent='Игроки торгуются вслух — впиши, сколько каждый обещал, и жми СТАРТ. Играет самый щедрый!';
+ }else{
+  $('au-host-ctrl').classList.add('hidden');
+  $('au-bids').innerHTML='';
+  $('au-hint').textContent=IS_TV?'Телевизор: игроки торгуются вслух, ведущий записывает ставки!':'Говори вслух, сколько назовёшь! Самый щедрый играет.';
+ }
 }
-async function placeBid(){
- var v=parseInt($('au-input').value,10);
+function setProm(id){
+ var inp=$('au-in-'+id);if(!inp)return;
+ var v=parseInt(inp.value,10);
  if(!v||v<1){toast('Введи число больше 0');return}
- try{await db.ref('rooms/'+ROOM+'/bids/'+UID).set({v:v,done:false,t:Date.now()});$('au-input').value='';toast('Ставка: '+v)}catch(e){dbStatus('✗ ОШИБКА СТАВКИ: '+((e&&e.code)||e.message),false)}
+ AU_PROM[id]=v;inp.value='';
+ toast((pname(curRoom,id)||'?')+': обещал '+v);
 }
-async function bidDone(){try{await db.ref('rooms/'+ROOM+'/bids/'+UID+'/done').set(true)}catch(e){dbStatus('✗ ОШИБКА: '+((e&&e.code)||e.message),false)}}
-$('au-done').onclick=bidDone;
 async function startAuction(){
  var r=curRoom;if(!r)return;
- var bids=r.bids||{},ps=realPlayers(r);
- var notReady=ps.filter(function(p){return !(bids[p.id]&&bids[p.id].done)});
- if(notReady.length){toast('Не все сделали ставки');return}
- var win=Object.keys(bids).map(function(id){var b=bids[id];return {id:id,v:b.v,t:b.t}}).sort(function(a,b){return b.v-a.v||(a.t||0)-(b.t||0)})[0];
- await db.ref('rooms/'+ROOM).update({state:'question',buzzed:win.id,open:true,answerUntil:Date.now()+60000,openAt:Date.now(),hintShown:false,bids:null});
- toast('Играет '+(pname(r,win.id)||'?')+'! Минута пошла!');
+ var best=null;
+ Object.keys(AU_PROM).forEach(function(id){
+  if(!best||AU_PROM[id]>best.v)best={id:id,v:AU_PROM[id]};
+ });
+ if(!best){toast('Впиши хотя бы одну ставку — или нажми «НИКТО НЕ ХОЧЕТ»');return}
+ AU_KEY='';AU_PROM={};
+ await db.ref('rooms/'+ROOM).update({state:'question',buzzed:best.id,open:true,answerUntil:Date.now()+60000,openAt:Date.now(),hintShown:false,bids:null});
+ toast('Играет '+(pname(r,best.id)||'?')+'! Минута пошла!');
+}
+async function aucSkip(){
+ if(!ROOM||!curRoom)return;
+ await db.ref('rooms/'+ROOM).update(cleanPatch({state:'answer',curAnswer:'',curExp:'',curChoice:-1,lastVerdict:'АУКЦИОН ПРОПУЩЕН',verdictOk:false,verdictWho:'',verdictAt:Date.now(),answerShowUntil:Date.now()+3000,buzzed:'',open:false,lockUntil:0,openAt:0,hintShown:false,failed:null,bids:null}));
 }
 function renderQuestion(r){
  var q=r.curQ;
@@ -821,15 +843,15 @@ function renderQuestion(r){
   $('qs-tag').textContent=q.v+' БАЛЛОВ'+(isAuction?' • ПОБЕДИТЕЛЬ АУКЦИОНА ИГРАЕТ':(isEmoji?' • '+((cat.ask||'Что спряталось?').toUpperCase()):(isPhoto?' • '+((cat.ask||'Угадай!').toUpperCase()):(hasOpts?' • ВЫБЕРИ ВАРИАНТ':''))));
   $('qs-text').textContent=isEmoji?(cat.ask||'Что это?'):(q.text||(isPhoto?(cat.ask||'Что это?'):(isDiff?(D?(D.title+' — найди отличия: их '+diffCounts(D).length+'!'):'Найди отличия!'):'')));
  }
- var emoBox=$('qs-emo'),imgBox=$('qs-img'),optBox=$('qs-opts'),diffBox=$('qs-diff');
+ var emoBox=$('qs-emo'),imgBox=$('qs-img'),optBox=$('qs-opts'),diffBox=$('qs-diff'),mediaBox=$('qs-media');
  optBox.innerHTML='';diffBox.innerHTML='';
  if(isCat){emoBox.classList.remove('hidden');emoBox.textContent='📦'}
  else if(isEmoji&&q.e){emoBox.classList.remove('hidden');emoBox.textContent=q.e}
  else{emoBox.classList.add('hidden');emoBox.innerHTML=''}
- if(q.imgs&&q.imgs.length){imgBox.classList.remove('hidden');imgBox.innerHTML=galleryHTML(q.imgs)}
+ var haveImg=q.imgs&&q.imgs.length;
+ if(haveImg){imgBox.classList.remove('hidden');imgBox.innerHTML=galleryHTML(q.imgs)}
  else{imgBox.classList.add('hidden');imgBox.innerHTML=''}
  if(isDiff&&D)diffBox.innerHTML=diffPanelsHTML(D,false);
- /* варианты видны всем сразу — на ТВ, у ведущего и у игроков */
  var showOpts=hasOpts;
  if(showOpts){
   optBox.innerHTML=qOpts.map(function(o,i){
@@ -837,6 +859,8 @@ function renderQuestion(r){
    return '<button class="optbtn"'+(mine&&!r.curAnswer?' onclick="answerObj('+i+')"':' disabled')+'>'+esc(o)+'</button>';
   }).join('');
  }
+ /* фото и варианты — в две колонки, когда есть и то и другое */
+ mediaBox.classList.toggle('qmedia',!!(haveImg&&showOpts));
  var isHostReal=IS_HOST&&!IS_TV;
  if(isHostReal){
   $('qs-ans').classList.remove('hidden');
@@ -873,7 +897,7 @@ function renderQuestion(r){
     var who=pname(rr,rr.buzzed)||'';
     S.textContent=left>0?'Отвечает '+who+'. Называет вслух! Осталось '+left+' сек':'⏰ ВРЕМЯ ВЫШЛО! Ведущий оценивает';
     if(IS_TV)$('qs-whoans').textContent='🎤 ОТВЕЧАЕТ: '+who;
-   }else S.textContent='Ждём ставок...';
+   }else S.textContent='Ждём, пока ведущий запишет ставки...';
   }else if(isCat){
    if(rr.buzzed){S.textContent='Коробка открывается...'}
    else{
@@ -1094,7 +1118,7 @@ async function judge(ok){
 }
 async function judgeSkip(){
  if(!ROOM||!curRoom)return;var r=curRoom;
- await db.ref('rooms/'+ROOM).update(cleanPatch({state:'answer',curAnswer:r.curQ?r.curQ.answer:'',curExp:r.curQ?(r.curQ.exp||''):'',curChoice:-1,lastVerdict:'ПРОПУСК',verdictOk:false,verdictWho:'',verdictAt:Date.now(),answerShowUntil:Date.now()+3500,buzzed:'',open:false,lockUntil:0,openAt:0,hintShown:false,failed:null}));
+ await db.ref('rooms/'+ROOM).update(cleanPatch({state:'answer',curAnswer:r.curQ?r.curQ.answer:'',curExp:r.curQ?(r.curQ.exp||''):'',curChoice:-1,lastVerdict:'ПРОПУЩЕНО',verdictOk:false,verdictWho:'',verdictAt:Date.now(),answerShowUntil:Date.now()+3500,buzzed:'',open:false,lockUntil:0,openAt:0,hintShown:false,failed:null}));
 }
 async function showHint(){
  if(!ROOM||!curRoom||curRoom.state!=='question')return;
