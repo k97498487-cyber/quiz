@@ -124,8 +124,6 @@ textarea{width:100%;resize:vertical}
 #cat-ov{position:fixed;inset:0;z-index:92;background:#0a0f24f2;display:grid;place-items:center;text-align:center;overflow:hidden}
 .catbox-big{font-size:clamp(120px,30vw,280px);line-height:1;animation:catShake .3s linear infinite;filter:drop-shadow(0 0 40px #ff5a6e88)}
 @keyframes catShake{0%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}100%{transform:rotate(-6deg)}}
-.catopen{animation:catOpen .5s cubic-bezier(.2,1.6,.4,1) forwards}
-@keyframes catOpen{from{transform:scale(1)}to{transform:scale(1.35) translateY(-14px);opacity:0}}
 .catmsg{font-size:clamp(24px,6vw,48px);color:var(--ice);margin-top:10px}
 .catplate{max-width:640px;margin:0 auto;border-radius:20px;padding:30px 24px;animation:rvIn .7s cubic-bezier(.2,1.4,.4,1)}
 .catplate .ci{font-size:clamp(50px,12vw,100px)}
@@ -516,10 +514,10 @@ function addCat(){
  ACATS.push({name:name,ico:'❄',type:type,ask:'',qs:[]});
  EDITING=ACATS.length-1;
  if(type==='diff')ACATS[ACATS.length-1].qs=JSON.parse(JSON.stringify(DEFAULT_CATS[5].qs));
- else if(type==='auction')ACATS[ACATS.length-1].qs=[{v:200,t:'Назови как можно больше городов за 1 минуту!'},{v:400,t:'Назови как можно больше стран за 1 минуту!'},{v:600,t:'Назови как можно больше футболистов за 1 минуту!'},{v:800,t:'Назови как можно больше пород собак за 1 минуту!'},{v:1000,t:'Назови как можно больше столиц за 1 минуту!'}];
- else if(type==='emoji')ACATS[ACATS.length-1].qs=[{v:200,e:'',opts:['',''],a:'',h:'',exp:''},{v:400,e:'',opts:['',''],a:'',h:'',exp:''},{v:600,e:'',opts:['',''],a:'',h:'',exp:''},{v:800,e:'',opts:['',''],a:'',h:'',exp:''},{v:1000,e:'',opts:['',''],a:'',h:'',exp:''}];
+ else if(type==='auction')ACATS[ACATS.length-1].qs=[{v:200,t:'Назови как можно больше городов за 1 минуту!',imgs:[]},{v:400,t:'Назови как можно больше стран за 1 минуту!',imgs:[]},{v:600,t:'Назови как можно больше футболистов за 1 минуту!',imgs:[]},{v:800,t:'Назови как можно больше пород собак за 1 минуту!',imgs:[]},{v:1000,t:'Назови как можно больше столиц за 1 минуту!',imgs:[]}];
+ else if(type==='emoji')ACATS[ACATS.length-1].qs=[{v:200,e:'',opts:['',''],a:'',h:'',exp:'',imgs:[]},{v:400,e:'',opts:['',''],a:'',h:'',exp:'',imgs:[]},{v:600,e:'',opts:['',''],a:'',h:'',exp:'',imgs:[]},{v:800,e:'',opts:['',''],a:'',h:'',exp:'',imgs:[]},{v:1000,e:'',opts:['',''],a:'',h:'',exp:'',imgs:[]}];
  else if(type==='photo')ACATS[ACATS.length-1].qs=[{v:200,opts:['',''],imgs:[],a:'',h:'',exp:''},{v:400,opts:['',''],imgs:[],a:'',h:'',exp:''},{v:600,opts:['',''],imgs:[],a:'',h:'',exp:''},{v:800,opts:['',''],imgs:[],a:'',h:'',exp:''},{v:1000,opts:['',''],imgs:[],a:'',h:'',exp:''}];
- else ACATS[ACATS.length-1].qs=[{v:200,t:'',a:'',h:''},{v:400,t:'',a:'',h:''},{v:600,t:'',a:'',h:''},{v:800,t:'',a:'',h:''},{v:1000,t:'',a:'',h:''}];
+ else ACATS[ACATS.length-1].qs=[{v:200,t:'',a:'',h:'',imgs:[]},{v:400,t:'',a:'',h:'',imgs:[]},{v:600,t:'',a:'',h:'',imgs:[]},{v:800,t:'',a:'',h:'',imgs:[]},{v:1000,t:'',a:'',h:'',imgs:[]}];
  renderAdmin();editCat(ACATS.length-1);
 }
 function delCat(i){if(confirm('Удалить тему «'+ACATS[i].name+'»?')){ACATS.splice(i,1);renderAdmin();saveAll()}}
@@ -729,10 +727,9 @@ function renderBoard(r){
  /* строка КОТА В МЕШКЕ */
  if(r.cat){
   var cUsed=r.cat.state!=='closed';
-  var catHtml='<div class="qrow"><div class="qcat">🎁<br>КОТ В МЕШКЕ</div>'+
+  rows+='<div class="qrow"><div class="qcat">🎁<br>КОТ В МЕШКЕ</div>'+
    '<div class="qval catcell'+(cUsed?' used':'')+'" onclick="openCat()">'+(cUsed?'—':('<span class="boxwob">📦</span> '+r.cat.val))+'</div>'+
    '<div class="qspacer"></div><div class="qspacer"></div><div class="qspacer"></div><div class="qspacer"></div></div>';
-  rows+=catHtml;
  }
  $('bd-table').innerHTML='<div class="qrow"><div class="qcat" style="border:0;background:none"></div>'+CATS.map(function(c){return '<div class="qcat">'+(c.ico||'')+'</div>'}).join('')+'</div>'+rows;
  var santaGlow=r.cat&&r.cat.state==='result'&&r.cat.effect==='santa';
@@ -742,9 +739,9 @@ function renderBoard(r){
 function pCard(p,r,santaGlow){
  var cls=(p.id===r.picker?' picker':'')+(p.id===r.buzzed?' buzz':'')+(santaGlow?' gilded':'');
  var st=p.streak>=2?'<div class="streak">🔥 серия: '+p.streak+'</div>':'';
- var frozen=p.frozen?'<small>❄️ ПРОПУСТИТ ВОПРОС</small>':'';
+ var frozen=p.frozen?'<div style="color:#6ecbff;font-size:11px">❄️ ПРОПУСТИТ ВОПРОС</div>':'';
  var adj=(IS_HOST&&!IS_TV)?'<div class="adjrow"><button class="btn-g" onclick="adjScore(\''+p.id+'\',1)">+ балл</button><button class="btn-r" onclick="adjScore(\''+p.id+'\',-1)">− балл</button></div>':'';
- return '<div class="pcard'+cls+'"><small>'+(p.id===r.picker?'ВЫБИРАЕТ':p.id===r.buzzed?'ОТВЕЧАЕТ':(frozen?'':''))+'</small>'+(p.frozen?'<b>❄️ '+esc(p.name)+'</b>':'<b>'+esc(p.name)+'</b>')+'<div class="score'+(p.score<0?' neg':'')+'">'+p.score+'</div>'+st+frozen+'</div>'+adj;
+ return '<div class="pcard'+cls+'">'+(p.frozen?'❄️ ':'')+'<b>'+esc(p.name)+'</b><div class="score'+(p.score<0?' neg':'')+'">'+p.score+'</div>'+st+frozen+'</div>'+adj;
 }
 function renderEnd(r){
  var ps=realPlayers(r);
@@ -890,6 +887,7 @@ async function openCat(){
  if(r.state!=='board'){toast('Кота открывают только с табло!');return}
  var cat=r.cat;
  if(!cat||cat.state!=='closed'){toast('Кота уже вскрыли!');return}
+ var val=cat.val;
  var ref=db.ref('rooms/'+ROOM);
  ref.child('cat/claimedBy').transaction(function(cur){
   if(!curRoom||curRoom.state!=='board')return;
@@ -898,15 +896,15 @@ async function openCat(){
   return UID;
  },async function(err,committed){
   if(err){dbStatus('✗ ОШИБКА ВСКРЫТИЯ: '+((err&&err.code)||''),false);return}
-  if(!committed||!curRoom||!curRoom.cat||curRoom.cat.claimedBy!==UID){toast('Кто-то опередил тебя с котом!');return}
+  if(!committed){toast('Кто-то опередил тебя с котом!');return}
   /* первый нажавший платит цену клетки со своего счёта */
-  await ref.child('players/'+UID+'/score').transaction(function(v){return (v||0)-cat.val});
-  await ref.update(cleanPatch({cat:{val:cat.val,state:'opening',claimedBy:UID,openedBy:UID,effect:'',eico:'',ename:'',ecls:'',esub:'',openingUntil:Date.now()+2000,resultUntil:0}}));
+  await ref.child('players/'+UID+'/score').transaction(function(v){return (v||0)-val});
+  await ref.update(cleanPatch({cat:{val:val,state:'opening',claimedBy:UID,openedBy:UID,effect:'',eico:'',ename:'',ecls:'',esub:'',openingUntil:Date.now()+2000,resultUntil:0}}));
   sndAlarm();
-  toast('🎁 Ты вскрыл кота за '+cat.val+'! Открываем...');
+  toast('🎁 Ты вскрыл кота за '+val+'! Открываем...');
  });
 }
-/* выбор эффекта: делает открывший (фолбэк — ведущий) */
+/* выбор эффекта: делает открывший (или ведущий, если открывший ушёл) */
 async function resolveCat(){
  var r=curRoom,cat=r.cat;
  if(!cat||cat.state!=='opening')return;
@@ -918,18 +916,21 @@ async function resolveCat(){
   await ref.child('players/'+who+'/score').transaction(function(v){return (v||0)+sign*val});
  }else if(eff.id==='santa'){
   var ps=realPlayers(r);
-  for(var i=0;i<ps.length;i++){await ref.child('players/'+ps[i].id+'/score').transaction(function(v){return (v||0)+50})}
+  for(var i=0;i<ps.length;i++){
+   (function(pid){ref.child('players/'+pid+'/score').transaction(function(v){return (v||0)+50}).catch(function(){})})(ps[i].id);
+  }
  }else if(eff.id==='frost'){
   await ref.child('players/'+who+'/frozen').set(true);
  }
- var sub=eff.id==='catch'?('+'+val+' баллов!'):((eff.id==='boom')?('−'+val+' баллов...'):((eff.id==='santa')?'+50 баллов каждому!':((eff.id==='frost')?'Пропуск следующего вопроса!':'В коробке был снег...')));
+ var sub=eff.id==='catch'?('+'+val+' баллов!'):(eff.id==='boom'?('−'+val+' баллов...'):(eff.id==='santa'?'+50 баллов каждому!':(eff.id==='frost'?'Пропуск следующего вопроса!':'В коробке был снег...')));
  await ref.update(cleanPatch({cat:{val:val,state:'result',claimedBy:who,openedBy:who,effect:eff.id,eico:eff.ico,ename:eff.name,ecls:eff.cls,esub:sub,openingUntil:0,resultUntil:Date.now()+5000}}));
  toast((eff.ico||'')+' '+eff.name+' — '+sub);
 }
-/* оверлей вскрытия: тряска → крышка → плашка результата */
+/* оверлей вскрытия: 2 сек тряска → результат 5 сек */
 function showCatOverlay(r){
  var ov=$('cat-ov'),inner=$('cat-inner');
- if(!r||!r.cat||r.cat.state!=='opening'&&r.cat.state!=='result'||r.state!=='board'){ov.classList.add('hidden');inner.innerHTML='';return}
+ var show=r&&r.cat&&(r.cat.state==='opening'||r.cat.state==='result')&&r.state==='board';
+ if(!show){ov.classList.add('hidden');inner.innerHTML='';return}
  var cat=r.cat;
  ov.classList.remove('hidden');
  if(cat.state==='opening'){
@@ -941,15 +942,15 @@ function showCatOverlay(r){
    '<div class="cn">'+cat.ename+'</div>'+
    '<div class="cv">'+cat.esub+'</div>'+
    '<div class="cs">'+(whoN?'Открывал: '+esc(whoN):'')+'</div></div>';
-  if(shownCat!==(cat.resultUntil||0)){
-   shownCat=cat.resultUntil||0;
-   var box=inner;
-   var em=(CAT_EFF.filter(function(e){return e.id===cat.effect})[0]||CAT_EFF[0]).parts;
+  var stamp='r'+(cat.resultUntil||0);
+  if(shownCat!==stamp){
+   shownCat=stamp;
+   var me=CAT_EFF.filter(function(e){return e.id===cat.effect})[0]||CAT_EFF[0];
    var n=cat.effect==='boom'?44:36;
    for(var i=0;i<n;i++){
     var e2=document.createElement('div');
     e2.className='cat-part';
-    e2.textContent=em[Math.floor(Math.random()*em.length)];
+    e2.textContent=me.parts[Math.floor(Math.random()*me.parts.length)];
     e2.style.left=Math.random()*100+'vw';
     e2.style.animationDuration=(1.2+Math.random()*2.2)+'s';
     e2.style.animationDelay=(Math.random()*1.4)+'s';
@@ -1050,7 +1051,7 @@ async function judge(ok){
 }
 async function judgeSkip(){
  if(!ROOM||!curRoom)return;var r=curRoom;
- await db.ref('rooms/'+ROOM).update(cleanPatch({state:'answer',curAnswer:r.curQ?r.curQ.answer:'',curExp:r.curQ?(r.curQ.exp||''):'',curChoice:-1,lastVerdict:'ПРОПУСК',verdictOk:false,verdictWho:'',verdictAt:Date.now(),answerShowUntil:Date.now()+3500,buzzed:'',open:false,lockUntil:0,openAt:0,hintShown:false,failed:null}));
+ await db.ref('rooms/'+ROOM).update(cleanPatch({state:'answer',curAnswer:r.curQ?r.curQ.answer:'',curExp:r.curQ?(r.curQ.exp||''):'',curChoice:-1,lastVerdict:'ПРОПУЩЕНО',verdictOk:false,verdictWho:'',verdictAt:Date.now(),answerShowUntil:Date.now()+3500,buzzed:'',open:false,lockUntil:0,openAt:0,hintShown:false,failed:null}));
 }
 async function showHint(){
  if(!ROOM||!curRoom||curRoom.state!=='question')return;
@@ -1072,18 +1073,19 @@ $('btn-start').onclick=function(){
  if(r.turnMode==='lowest')picker=ps.slice().sort(function(a,b){return a.score-b.score})[0].id;
  db.ref('rooms/'+ROOM).update({state:'board',picker:picker,round:r.round||1});
 };
+/* таймер-автопилот */
 setInterval(function(){
  if(!ROOM||!curRoom)return;
  var r=curRoom,ref=db.ref('rooms/'+ROOM);
  var t=r.curQ?r.curQ.type:'';
- /* КОТ: открывший вскрывает (2 сек тряска → результат 5 сек) */
+ /* КОТ: тряска 2 сек → результат 5 сек → клетка уходит */
  if(r.state==='board'&&r.cat){
   var c=r.cat;
   if(c.state==='opening'&&Date.now()>=(c.openingUntil||0)){
    if((c.claimedBy===UID&&!IS_TV)||(IS_HOST&&!IS_TV))resolveCat().catch(function(){});
   }
   if(c.state==='result'&&Date.now()>=(c.resultUntil||0)){
-   if(IS_HOST&&!IS_TV)ref.child('cat').update(cleanPatch({state:'done'})).catch(function(){});
+   if(IS_HOST&&!IS_TV)ref.child('cat').update(cleanPatch({state:'done',openingUntil:0,resultUntil:0})).catch(function(){});
   }
  }
  if(r.state==='reveal'&&Date.now()>=(r.revealUntil||0)){
@@ -1092,7 +1094,6 @@ setInterval(function(){
  }
  if(r.state==='answer'&&Date.now()>=(r.answerShowUntil||0)){
   if(IS_HOST&&!IS_TV){
-   /* вопрос закончился — снимаем заморозку у всех, кто её получил */
    Object.keys(r.players||{}).forEach(function(id){if(r.players[id].frozen)ref.child('players/'+id+'/frozen').set(false)});
    ref.update({state:'board',curQ:null,buzzed:'',open:false,picker:'',bids:null,hintShown:false,curAnswer:'',curExp:'',curChoice:-1,failed:null}).catch(function(){});
   }
@@ -1107,4 +1108,19 @@ setInterval(function(){
   wrongAnswer(r.buzzed,r.curQ.v).catch(function(){});
  }
 },500);
-set
+/* конец раунда: все клетки разобраны */
+setInterval(function(){
+ if(!ROOM||!curRoom||curRoom.state!=='board')return;
+ var r=curRoom,used=0;
+ CATS.forEach(function(c,ci){(c.qs||[]).forEach(function(q){if(r.board&&r.board[ci]&&r.board[ci][String(q.v)])used++})});
+ if(used>=totalQs()){
+  var round=r.round||1;
+  if(round<3)db.ref('rooms/'+ROOM).update({round:round+1,board:{},curQ:null,picker:''}).then(function(){toast('🎉 РАУНД '+(round+1)+'! Счёт сохранён!')}).catch(function(){});
+  else db.ref('rooms/'+ROOM).update({state:'end'});
+ }
+},1500);
+var urlRoom=new URLSearchParams(location.search).get('room');
+if(urlRoom){$('in-code').value=urlRoom;var n=localStorage.getItem('nq_name');if(n){$('in-name').value=n;joinRoom()}}
+</script>
+</body>
+</html>
