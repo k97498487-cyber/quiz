@@ -724,7 +724,7 @@ function renderBoard(r){
   }).join('');
   return '<div class="qrow"><div class="qcat">'+(c.ico||'')+'<br>'+(c.name||'')+'</div>'+cells+'</div>';
  }).join('');
- /* строка КОТА В МЕШКЕ — под всеми клетками, по одной коробке на каждую цену */
+ /* строка КОТА В МЕШКЕ — под всеми клетками, по коробке на каждую цену */
  var catUsed=r.board&&r.board.cat?r.board.cat:{};
  rows+='<div class="qrow"><div class="qcat">🎁<br>КОТ В МЕШКЕ</div>'+
   [200,400,600,800,1000].map(function(v){
@@ -803,7 +803,7 @@ function renderQuestion(r){
  if(isCat){
   $('qs-banner').textContent='🎁 КОТ В МЕШКЕ • '+q.v;
   $('qs-tag').textContent='ЦЕНА: '+q.v+' БАЛЛОВ • ПЕРВЫЙ НАЖАВШИЙ ВСКРОЕТ КОРОБКУ';
-  $('qs-text').textContent='Кто первым нажмёт «ЗАНЯТЬ!» — заплатит '+q.v+' баллов и откроет коробку. Что внутри — сюрприз!';
+  $('qs-text').textContent='Кто первым нажмёт кнопку — заплатит '+q.v+' баллов и откроет коробку. Что внутри — сюрприз!';
  }else{
   $('qs-banner').textContent=(cat.ico||'❄')+' '+(cat.name||'')+' • '+q.v;
   $('qs-tag').textContent=q.v+' БАЛЛОВ'+(isAuction?' • ПОБЕДИТЕЛЬ АУКЦИОНА ИГРАЕТ':(isEmoji?' • '+((cat.ask||'Что спряталось?').toUpperCase()):(isPhoto?' • '+((cat.ask||'Угадай!').toUpperCase()):(hasOpts?' • ВЫБЕРИ ВАРИАНТ':''))));
@@ -817,7 +817,9 @@ function renderQuestion(r){
  if(q.imgs&&q.imgs.length){imgBox.classList.remove('hidden');imgBox.innerHTML=galleryHTML(q.imgs)}
  else{imgBox.classList.add('hidden');imgBox.innerHTML=''}
  if(isDiff&&D)diffBox.innerHTML=diffPanelsHTML(D,false);
- var showOpts=hasOpts&&r.buzzed&&r.open;
+ /* варианты видны всем сразу — на ТВ, у ведущего и у игроков;
+    нажимать может только тот, кто занял кнопку */
+ var showOpts=hasOpts;
  if(showOpts){
   optBox.innerHTML=qOpts.map(function(o,i){
    var mine=r.buzzed===UID;
@@ -833,14 +835,14 @@ function renderQuestion(r){
   else if(isDiff){$('qs-ans').textContent=(r.buzzed?'Отвечает '+(pname(r,r.buzzed)||'?')+'. • ':'')+'Отличия: '+(D?diffChangeList(D).join('; '):'')}
   else{$('qs-ans').textContent='Ответ: '+(q.answer||'')}
   $('qs-host-ctrl').classList.toggle('hidden',!!isCat);
-  if(isCat)$('qs-host-ctrl').classList.add('hidden');
  }else{$('qs-ans').classList.add('hidden');$('qs-host-ctrl').classList.add('hidden')}
  if(!isHostReal&&!isAuction){
   $('qs-player-ctrl').classList.remove('hidden');
   var mine=r.buzzed===UID;
   var iFailed=!!failed[UID];
   var buzzText=iFailed?'Ты уже ошибся — теперь ждём других!':(myFrozen?'❄️ Ты заморожен — пропускаешь этот вопрос!':'');
-  $('qs-player-ctrl').innerHTML='<button id="buzzer" onclick="pressBuzzer()"'+((r.buzzed||!r.open||iFailed||myFrozen)?' disabled':'')+'>'+(isCat?'ВСКРЫТЬ КОРОБКУ!':'ЗАНЯТЬ!')+'</button>'+(mine?'<p style="color:#7dff9a">Ты первый! '+(isCat?'Коробка открывается...':(hasOpts?'Выбирай вариант!':'Отвечай вслух!'))+'</p>':(buzzText?'<p style="color:#ff8a9a">'+buzzText+'</p>':''));
+  /* кнопка появляется только когда пауза на чтение закончилась */
+  $('qs-player-ctrl').innerHTML=(r.open?'<button id="buzzer" onclick="pressBuzzer()"'+((r.buzzed||iFailed||myFrozen)?' disabled':'')+'>'+(isCat?'ВСКРЫТЬ КОРОБКУ!':'ЗАНЯТЬ!')+'</button>':'<p style="color:#ffd23e">📖 Читай вопрос — кнопка появится через несколько секунд!</p>')+(mine?'<p style="color:#7dff9a">Ты первый! '+(isCat?'Коробка открывается...':(hasOpts?'Выбирай вариант!':'Отвечай вслух!'))+'</p>':(buzzText?'<p style="color:#ff8a9a">'+buzzText+'</p>':''));
  }else{$('qs-player-ctrl').classList.add('hidden');$('qs-player-ctrl').innerHTML=''}
  if(realHint&&r.hintShown&&!isCat){$('qs-hint').classList.remove('hidden');$('qs-hint').textContent='💡 '+realHint}else{$('qs-hint').classList.add('hidden')}
  if(IS_TV){
@@ -870,11 +872,18 @@ function renderQuestion(r){
     S.textContent=leftC>0?'Кто нажмёт кнопку — вскроет коробку! Осталось '+leftC+' сек':'Время вышло — коробка уезжает обратно!';
    }
   }else if(!rr.buzzed){
-   var left2=Math.max(0,Math.ceil(((rr.openAt||0)+20000-Date.now())/1000));
-   T.textContent=left2||'💡';T.classList.toggle('danger',left2<=5);T.classList.toggle('slow',left2>0&&left2<=3);
-   if(left2>0&&left2<=3&&alarmFor!=='open-'+rr.openAt){alarmFor='open-'+rr.openAt;sndAlarm()}
-   var failN=Object.keys(rr.failed||{}).length;
-   S.textContent=left2>0?(failN?'Кто-то уже ошибся — шанс у остальных! Осталось '+left2+' сек':'Жми кнопку, если знаешь! Осталось '+left2+' сек'):(isPick||isDiff?'Время вышло — узнаем ответ!':'Время вышло — подсказка у всех!');
+   if(!rr.open){
+    /* пауза на чтение: таймер обратного отсчёта до появления кнопки */
+    var rl=Math.max(0,Math.ceil(((rr.lockUntil||0)-Date.now())/1000));
+    T.textContent=rl||'💡';T.classList.toggle('danger',false);T.classList.toggle('slow',false);
+    S.textContent='📖 Читай вопрос — кнопка появится через '+rl+' сек';
+   }else{
+    var left2=Math.max(0,Math.ceil(((rr.openAt||0)+20000-Date.now())/1000));
+    T.textContent=left2||'💡';T.classList.toggle('danger',left2<=5);T.classList.toggle('slow',left2>0&&left2<=3);
+    if(left2>0&&left2<=3&&alarmFor!=='open-'+rr.openAt){alarmFor='open-'+rr.openAt;sndAlarm()}
+    var failN=Object.keys(rr.failed||{}).length;
+    S.textContent=left2>0?(failN?'Кто-то уже ошибся — шанс у остальных! Осталось '+left2+' сек':'Жми кнопку, если знаешь! Осталось '+left2+' сек'):(isPick||isDiff?'Время вышло — узнаем ответ!':'Время вышло — подсказка у всех!');
+   }
   }else{
    var left3=Math.max(0,Math.ceil(((rr.answerUntil||0)-Date.now())/1000));
    T.textContent=left3;T.classList.toggle('danger',left3<=10);T.classList.toggle('slow',left3<=3);
@@ -1032,7 +1041,7 @@ async function pick(ci,v){
   var o=optsOf(q);
   curQ={ci:ci,v:v,type:c.type==='auction'?'auction':'normal',text:q.t||'',opts:o.length>=2?o:[],answer:q.a||'',hint:q.h||'',imgs:qimgs};
  }
- var patch={state:'reveal',curQ:curQ,revealUntil:Date.now()+3000,open:false,lockUntil:0,answerUntil:0,openAt:0,hintShown:false,picker:'',buzzed:'',bids:null,failed:null,lastVerdict:'',verdictOk:false,verdictWho:'',verdictAt:0,curAnswer:'',curExp:'',curChoice:-1,fire:null};
+ var patch={state:'reveal',curQ:curQ,revealUntil:Date.now()+3000,open:false,lockUntil:Date.now()+7000,answerUntil:0,openAt:0,hintShown:false,picker:'',buzzed:'',bids:null,failed:null,lastVerdict:'',verdictOk:false,verdictWho:'',verdictAt:0,curAnswer:'',curExp:'',curChoice:-1,fire:null};
  patch['board/'+ci+'/'+v]=true;
  patch=cleanPatch(patch);
  try{await ref.update(patch);toast((c.ico||'')+' '+(c.name||'')+' • '+v+' — ВЫБРАНО!')}catch(e){dbStatus('✗ ОШИБКА ВЫБОРА: '+((e&&e.code)||e.message),false)}
