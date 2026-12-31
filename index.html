@@ -3,11 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>НОВОГОДНЯЯ ВИКТОРИНА — живая игра</title>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--pur:#8d3fe0;--neon:#c77dff;--gold:#ffd23e;--red:#ff5a6e;--ice:#9fe8ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:linear-gradient(160deg,#0d1b3a 0%,#1a0f3a 45%,#3a0f2e 100%);color:#fff;font-family:Nunito,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+body{margin:0;background:linear-gradient(160deg,#0d1b3a 0%,#1a0f3a 45%,#3a0f2e 100%);color:#fff;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;overflow-x:hidden;font-weight:800}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .flake{position:absolute;top:-30px;color:#fff;opacity:.75;user-select:none;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
@@ -23,9 +22,9 @@ button{font:inherit;font-weight:900;border:0;cursor:pointer;color:#fff;border-ra
 .card:before{content:'🎁';position:absolute;right:10px;bottom:6px;font-size:34px;opacity:.25;pointer-events:none}
 .card.anim{animation:cardIn .45s ease-out}
 @keyframes cardIn{from{transform:scale(.88) translateY(18px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
-h1{font:clamp(24px,5vw,38px) 'Lilita One';margin:6px 0;color:var(--gold);text-shadow:0 0 20px #ffb03e88,0 2px 0 #7a2f00}
+h1{font-size:clamp(24px,5vw,38px);margin:6px 0;color:var(--gold);text-shadow:0 0 20px #ffb03e88,0 2px 0 #7a2f00;letter-spacing:1px}
 .deco-big{font-size:clamp(40px,9vw,72px);letter-spacing:14px;margin:4px 0}
-input{font:16px Nunito;font-weight:800;background:#1e2a55;border:2px solid #3d4f9a;border-radius:12px;padding:12px;color:#fff;outline:none;width:100%}
+input{font:16px system-ui;font-weight:800;background:#1e2a55;border:2px solid #3d4f9a;border-radius:12px;padding:12px;color:#fff;outline:none;width:100%}
 input:focus{border-color:var(--gold)}
 .btn-p{background:linear-gradient(180deg,#b06fff,#7439dc);box-shadow:0 4px 0 #3a1470}
 .btn-g{background:linear-gradient(180deg,#ffe98a,#ffc23e);color:#4a2c05;box-shadow:0 4px 0 #8a5a10}
@@ -36,8 +35,8 @@ input:focus{border-color:var(--gold)}
 .bscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
 .qtable{display:grid;gap:6px;min-width:420px}
 .qrow{display:grid;gap:6px;align-items:stretch;grid-template-columns:minmax(72px,1.4fr) repeat(5,1fr)}
-.qcat{background:linear-gradient(180deg,#26336b,#141a33);border:2px solid #3d4f9a;border-radius:10px;display:grid;place-items:center;font:clamp(10px,1.6vw,15px) 'Lilita One';padding:6px 3px;text-align:center}
-.qval{background:linear-gradient(180deg,#1e3a5f,#152a47);border:2px solid #3f8fe0;border-radius:10px;display:grid;place-items:center;font:clamp(16px,3vw,24px) 'Lilita One';color:#9fe8ff;cursor:pointer;min-height:48px;box-shadow:0 0 14px #2b6cb855;transition:.3s}
+.qcat{background:linear-gradient(180deg,#26336b,#141a33);border:2px solid #3d4f9a;border-radius:10px;display:grid;place-items:center;font-size:clamp(10px,1.6vw,15px);padding:6px 3px;text-align:center}
+.qval{background:linear-gradient(180deg,#1e3a5f,#152a47);border:2px solid #3f8fe0;border-radius:10px;display:grid;place-items:center;font-size:clamp(16px,3vw,24px);color:#9fe8ff;cursor:pointer;min-height:48px;box-shadow:0 0 14px #2b6cb855;transition:.3s}
 .qval:hover{transform:scale(1.05)}
 .qval.used{background:#141a33;border-color:#2e3a6e;color:#3a4470;pointer-events:none}
 .qval.locked{opacity:.4;pointer-events:none}
@@ -50,64 +49,62 @@ input:focus{border-color:var(--gold)}
 @keyframes pickPulse{from{transform:scale(1)}to{transform:scale(1.06)}}
 .pcard.buzz{border-color:#5ecb63;box-shadow:0 0 24px #5ecb6688;animation:pulse .5s infinite alternate}
 @keyframes pulse{to{transform:scale(1.04)}}
-.pcard b{font:16px 'Lilita One';display:block}
-.pcard .score{font:24px 'Lilita One';color:var(--gold)}
+.pcard b{font-size:16px;display:block}
+.pcard .score{font-size:24px;color:var(--gold)}
 .pcard .score.neg{color:#ff8a9a}
 .pcard small{color:#b8c0e8;font-size:10px;font-weight:800}
 .pcard.winner{border-color:var(--gold);box-shadow:0 0 50px #ffd23e99;animation:winGlow 1s infinite alternate}
 @keyframes winGlow{from{transform:scale(1)}to{transform:scale(1.08)}}
-.pcard .streak{color:#ff8a4a;font:900 11px Nunito}
+.pcard .streak{color:#ff8a4a;font-size:11px;font-weight:900}
 .adjrow{display:flex;gap:4px;justify-content:center;margin-top:6px}
 .adjrow button{padding:5px 10px;font-size:13px;border-radius:8px}
-#buzzer{width:min(78vw,300px);aspect-ratio:1;border-radius:50%;font:30px 'Lilita One';background:radial-gradient(circle at 40% 30%,#ff9a6b,#e0361e 60%,#8a1408);border:6px solid #5a0e04;box-shadow:0 8px 0 #5a0e04,0 0 50px #e0361e66;transition:.1s}
+#buzzer{width:min(78vw,300px);aspect-ratio:1;border-radius:50%;font-size:30px;background:radial-gradient(circle at 40% 30%,#ff9a6b,#e0361e 60%,#8a1408);border:6px solid #5a0e04;box-shadow:0 8px 0 #5a0e04,0 0 50px #e0361e66;transition:.1s}
 #buzzer:active{transform:scale(.95)}
 #buzzer:disabled{filter:grayscale(1);opacity:.55;box-shadow:none}
 .timer-wrap{margin:8px auto}
-.timer-big{display:inline-grid;place-items:center;min-width:110px;padding:10px 22px;border-radius:50px;font:clamp(38px,8vw,60px) 'Lilita One';color:var(--gold);background:#10142e;border:4px solid var(--gold);box-shadow:0 0 30px #ffd23e66;animation:tick 1s infinite alternate}
+.timer-big{display:inline-grid;place-items:center;min-width:110px;padding:10px 22px;border-radius:50px;font-size:clamp(38px,8vw,60px);color:var(--gold);background:#10142e;border:4px solid var(--gold);box-shadow:0 0 30px #ffd23e66;animation:tick 1s infinite alternate}
 @keyframes tick{from{box-shadow:0 0 20px #ffd23e55}to{box-shadow:0 0 50px #ffd23eaa}}
 .timer-big.danger{color:#ff8a9a;border-color:#ff5a6e;box-shadow:0 0 50px #ff5a6e99}
 .timer-big.slow{color:#ff4a5a;border-color:#ff4a5a;animation:slowPulse .5s infinite alternate}
 @keyframes slowPulse{from{transform:scale(1);box-shadow:0 0 20px #ff4a5a66}to{transform:scale(1.22);box-shadow:0 0 80px #ff4a5acc}}
-.qbig{font:clamp(18px,4vw,30px) 'Lilita One';line-height:1.3;margin:10px 0}
+.qbig{font-size:clamp(18px,4vw,30px);line-height:1.3;margin:10px 0}
 @media(min-width:900px){.qbig{font-size:clamp(32px,4.5vw,48px)}.card{padding:26px}}
 .ans{background:#1e2a55;border:2px dashed var(--neon);border-radius:12px;padding:10px 14px;font-weight:800;color:var(--gold)}
-.qbanner{font:clamp(20px,4vw,40px) 'Lilita One';color:var(--ice);text-shadow:0 0 20px #9fe8ff66;animation:zoomIn .6s ease-out}
+.qbanner{font-size:clamp(20px,4vw,40px);color:var(--ice);text-shadow:0 0 20px #9fe8ff66;animation:zoomIn .6s ease-out}
 @keyframes zoomIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 .hintbox{background:#3a2a10;border:2px dashed #ffb03e;border-radius:12px;padding:12px;font-weight:900;color:var(--gold);animation:zoomIn .5s;max-width:560px;margin:8px auto}
-.freebtn{font:clamp(18px,4vw,30px) 'Lilita One';padding:18px;border-radius:14px;border:3px dashed #5ecb63;color:#7dff9a;background:#123a1f;animation:freeGlow 1.4s infinite alternate;max-width:560px;margin:8px auto}
+.emojiline{font-size:clamp(40px,9vw,88px);line-height:1.4;margin:12px 0;letter-spacing:4px;filter:drop-shadow(0 0 18px #c77dff66)}
+.freebtn{font-size:clamp(18px,4vw,30px);padding:18px;border-radius:14px;border:3px dashed #5ecb63;color:#7dff9a;background:#123a1f;animation:freeGlow 1.4s infinite alternate;max-width:560px;margin:8px auto}
 @keyframes freeGlow{from{box-shadow:0 0 10px #5ecb6633}to{box-shadow:0 0 40px #5ecb6699}}
-.whoans{font:clamp(18px,4vw,28px) 'Lilita One';padding:18px;border-radius:14px;border:3px solid #5ecb63;color:#7dff9a;background:#123a1f;animation:pulse .5s infinite alternate;max-width:560px;margin:8px auto}
+.whoans{font-size:clamp(18px,4vw,28px);padding:18px;border-radius:14px;border:3px solid #5ecb63;color:#7dff9a;background:#123a1f;animation:pulse .5s infinite alternate;max-width:560px;margin:8px auto}
 .revealbox{background:#0d1526;border-radius:18px;border:3px solid #2e3a6e;max-width:760px;margin:24px auto;padding:40px 20px;animation:rvIn .8s cubic-bezier(.2,1.4,.4,1)}
 @keyframes rvIn{0%{transform:scale(.2) rotate(-8deg);opacity:0}60%{transform:scale(1.12) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(0)}}
-.rv-cat{font:clamp(26px,6vw,54px) 'Lilita One';letter-spacing:2px;text-transform:uppercase}
-.rv-val{font:clamp(48px,12vw,110px) 'Lilita One';color:#b8ff6e;margin:6px 0;text-shadow:0 0 40px #b8ff6e66}
+.rv-cat{font-size:clamp(26px,6vw,54px);letter-spacing:2px;text-transform:uppercase}
+.rv-val{font-size:clamp(48px,12vw,110px);color:#b8ff6e;margin:6px 0;text-shadow:0 0 40px #b8ff6e66}
 .rv-line{width:120px;height:4px;background:var(--gold);margin:10px auto;border-radius:2px;animation:lineGrow .8s .3s backwards}
 @keyframes lineGrow{from{width:0}}
 .rv-small{color:#8a94c8;font-weight:800;letter-spacing:3px;font-size:12px;text-transform:uppercase}
 .verdictbox{max-width:760px;margin:16px auto;border-radius:18px;padding:30px 20px;animation:rvIn .7s cubic-bezier(.2,1.4,.4,1)}
 .verdictbox.ok{background:#0f2a16;border:4px solid #5ecb63}
 .verdictbox.no{background:#2a0f16;border:4px solid #ff5a6e}
-.vd-big{font:clamp(30px,8vw,64px) 'Lilita One'}
+.vd-big{font-size:clamp(30px,8vw,64px)}
 .verdictbox.ok .vd-big{color:#7dff9a;text-shadow:0 0 30px #5ecb6688}
 .verdictbox.no .vd-big{color:#ff8a9a;text-shadow:0 0 30px #ff5a6e88}
-.ansbox{background:#0d1526;border:3px dashed var(--gold);border-radius:14px;padding:14px 18px;font:clamp(20px,4.5vw,34px) 'Lilita One';color:var(--gold);max-width:640px;margin:14px auto;animation:zoomIn .6s .3s backwards}
+.ansbox{background:#0d1526;border:3px dashed var(--gold);border-radius:14px;padding:14px 18px;font-size:clamp(20px,4.5vw,34px);color:var(--gold);max-width:640px;margin:14px auto;animation:zoomIn .6s .3s backwards}
 .expbox{background:#0d1526;border:2px dashed #9fe8ff;border-radius:14px;padding:14px 18px;font-weight:800;color:var(--ice);max-width:640px;margin:12px auto;animation:zoomIn .6s .4s backwards;line-height:1.4}
-.imgbox{max-width:520px;margin:10px auto;border-radius:16px;border:4px solid var(--pur);overflow:hidden;background:#0d1526;animation:zoomIn .6s}
-.imgbox img{width:100%;display:block;max-height:340px;object-fit:cover}
-.imgfallback{font-size:80px;padding:40px 0}
 .optgrid{display:grid;gap:8px;max-width:520px;margin:12px auto}
-.optbtn{font:clamp(15px,2.6vw,20px) 'Lilita One';padding:14px;background:#1e2a55;border:2px solid #3d4f9a;border-radius:12px;color:#fff;text-align:left}
+.optbtn{font-size:clamp(15px,2.6vw,20px);padding:14px;background:#1e2a55;border:2px solid #3d4f9a;border-radius:12px;color:#fff;text-align:left}
 .optbtn.right{background:linear-gradient(180deg,#7dff9a55,#2e9c4655);border-color:#5ecb63}
 .optbtn.wrong{background:linear-gradient(180deg,#ff8a9a55,#d43a5555);border-color:#ff5a6e}
 .optbtn:disabled{opacity:.75}
 .diffwrap{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
 .scenebox{position:relative;width:min(46vw,340px);aspect-ratio:4/3;background:linear-gradient(160deg,#22306b,#141a33);border:3px solid var(--pur);border-radius:12px;overflow:hidden;box-shadow:0 0 20px #8d3fe044}
-.scenelbl{position:absolute;top:4px;left:8px;font:900 10px Nunito;letter-spacing:2px;color:#8a94c8}
+.scenelbl{position:absolute;top:4px;left:8px;font-size:10px;font-weight:900;letter-spacing:2px;color:#8a94c8}
 .sitem{position:absolute;transform:translate(-50%,-50%);user-select:none;line-height:1}
 .ring{position:absolute;transform:translate(-50%,-50%);border:3px dashed #ff5a6e;border-radius:50%;width:54px;height:54px;box-shadow:0 0 14px #ff5a6e88;animation:pulse .6s infinite alternate}
 .difflist{max-width:640px;margin:10px auto;text-align:left;font-weight:800;color:#ffd28a;background:#0d1526;border:2px dashed #ffb03e;border-radius:12px;padding:12px 16px;animation:zoomIn .6s .3s backwards;line-height:1.6}
 #fire-ov{position:fixed;inset:0;z-index:90;pointer-events:none;background:radial-gradient(circle at 50% 60%,#ff6a1e22,#00000000 70%)}
-.fire-text{position:absolute;top:26%;left:50%;transform:translate(-50%,-50%);font:clamp(26px,7vw,64px) 'Lilita One';color:var(--gold);text-shadow:0 0 30px #ff6a1ecc,0 0 80px #ff3a0e88;text-align:center;animation:fireIn .6s cubic-bezier(.2,1.6,.4,1);white-space:nowrap}
+.fire-text{position:absolute;top:26%;left:50%;transform:translate(-50%,-50%);font-size:clamp(26px,7vw,64px);color:var(--gold);text-shadow:0 0 30px #ff6a1ecc,0 0 80px #ff3a0e88;text-align:center;animation:fireIn .6s cubic-bezier(.2,1.6,.4,1);white-space:nowrap}
 #fire-ov.lvl2 .fire-text{color:#ffd23e;text-shadow:0 0 40px #ff6a1eff,0 0 120px #ff3a0ecc}
 #fire-ov.lvl3 .fire-text{color:#fff;text-shadow:0 0 50px #ffd23eff,0 0 150px #ff3a0eff;animation:fireIn .6s cubic-bezier(.2,1.6,.4,1),fireShake .25s infinite}
 @keyframes fireIn{from{transform:translate(-50%,-50%) scale(0);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
@@ -123,8 +120,8 @@ input:focus{border-color:var(--gold)}
 #dbstatus{position:sticky;top:0;z-index:98;padding:8px 14px;border-radius:0 0 12px 12px;font-weight:900;font-size:13px;text-align:center;margin-bottom:8px}
 #dbstatus.ok{background:#123a1f;color:#7dff9a;border-bottom:2px solid #2e9c46}
 #dbstatus.bad{background:#3a1220;color:#ff9aa8;border-bottom:2px solid #d43a55}
-.tag{display:inline-block;background:var(--gold);color:#4a2c05;border-radius:8px;padding:2px 10px;font:900 11px Nunito}
-.roundtag{display:inline-block;background:var(--red);color:#fff;border-radius:8px;padding:4px 14px;font:16px 'Lilita One';margin-bottom:6px}
+.tag{display:inline-block;background:var(--gold);color:#4a2c05;border-radius:8px;padding:2px 10px;font-weight:900;font-size:11px}
+.roundtag{display:inline-block;background:var(--red);color:#fff;border-radius:8px;padding:4px 14px;font-size:16px;margin-bottom:6px}
 .bidrow{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
 .bidlist{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
 .bidchip{background:#1e2a55;border:2px solid #3d4f9a;border-radius:12px;padding:8px 14px;font-weight:900}
@@ -176,7 +173,7 @@ input:focus{border-color:var(--gold)}
   <div class="bscroll"><div id="bd-table" class="qtable"></div></div>
  </div>
  <div id="bd-guest-view" class="center hidden">
-  <div id="bd-guest-msg" style="font:clamp(18px,4.5vw,26px) 'Lilita One';color:var(--ice);padding:10px 0"></div>
+  <div id="bd-guest-msg" style="font-size:clamp(18px,4.5vw,26px);color:var(--ice);padding:10px 0"></div>
  </div>
  <div id="bd-players" class="players-row"></div>
  <div id="bd-host-ctrl" class="hidden center" style="margin-top:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
@@ -217,7 +214,7 @@ input:focus{border-color:var(--gold)}
  <div class="qbanner" id="qs-banner"></div>
  <div class="tag" id="qs-tag"></div>
  <div class="qbig" id="qs-text"></div>
- <div id="qs-img" class="imgbox hidden"></div>
+ <div id="qs-emo" class="emojiline hidden"></div>
  <div id="qs-opts" class="optgrid"></div>
  <div id="qs-diff"></div>
  <div class="ans hidden" id="qs-ans"></div>
@@ -240,7 +237,7 @@ input:focus{border-color:var(--gold)}
   <div class="vd-big" id="an-big"></div>
   <div style="font-weight:900;color:#b8c0e8" id="an-who"></div>
  </div>
- <div id="an-img" class="imgbox hidden"></div>
+ <div id="an-emo" class="emojiline hidden"></div>
  <div id="an-opts" class="optgrid"></div>
  <div id="an-diff"></div>
  <div id="an-answrap"></div>
@@ -346,18 +343,18 @@ var CATS=[
   600:{t:'Назови как можно больше известных футболистов за 1 минуту!'},
   800:{t:'Назови как можно больше пород собак за 1 минуту!'},
   1000:{t:'Назови как можно больше столиц государств за 1 минуту!'}}},
- {name:'ЧТО ЭТО И ЗАЧЕМ?',obj:true,ico:'📷',q:{
-  200:{page:['4e1537252495c5e3bc9b8ccea0eff13b9.jpg'],opts:['Толкушка','Венчик для взбивания','Штопор','Тёрка'],a:'Венчик для взбивания',h:'Ей взбивают яйца и крем — проволочная петля',exp:'Венчиком взбивают яйца, крем и тесто: проволочная петля легко проходит сквозь массу и насыщает её воздухом.'},
-  400:{page:['516e2d752e.jpg'],opts:['Термос для чая','Коктейльный шейкер','Заварочный чайник','Банка для крупы'],a:'Коктейльный шейкер',h:'Бармены этим пользуются: внутри что-то гремит, если налить лёд',exp:'В шейкере смешивают и охлаждают коктейли: наливают сок, сироп и лёд, закрывают крышкой и сильно трясут.'},
-  600:{page:['6936463151.jpg'],opts:['Кусачки для проволоки','Щипцы для орехов','Держатель для кастрюли','Зажим для бумаг'],a:'Щипцы для орехов',h:'Между ручками что-то кладут и сжимают — слышен треск',exp:'Между губками кладут орех и сжимают ручки — скорлупа трескается, а ядро остаётся целым.'},
-  800:{page:['orig.jpg'],opts:['Увеличительное стекло','Пяльцы','Рамка для фотографий','Теннисная ракетка'],a:'Пяльцы',h:'Связано с рукоделием: внутри натягивают ткань',exp:'Пяльцы натягивают ткань для вышивания: иголке легче прошивать стежки, а узор получается ровным.'},
-  1000:{page:['17690826760_pryalka.jpg'],opts:['Стиральная доска','Прялка','Ткацкий станок','Гончарный круг'],a:'Прялка',h:'Старинный предмет: из него получают нить для вязания',exp:'Прялкой скручивают волокна в нить: крутят колесо, а из кудели тянется пряжа для вязания и ткачества.'}}},
- {name:'УГАДАЙ СТРАНУ',country:true,ico:'🌍',q:{
-  200:{page:['orig (1).jpg'],opts:['Франция','Италия','Испания','Португалия'],a:'Франция',h:'Башня стоит в столице, которую часто называют городом влюблённых',exp:'Эйфелеву башню построили к Всемирной выставке 1889 года как временную конструкцию — её чуть не разобрали, но она осталась и стала символом Парижа.'},
-  400:{page:['orig (2).jpg'],opts:['США','Великобритания','Канада','Франция'],a:'США',h:'Статуя стоит на острове в большом городе на восточном побережье другой страны',exp:'Статую подарили США французы к 100-летию независимости. Стоит она на острове близ Нью-Йорка, а в корону ведёт лестница из 354 ступеней.'},
-  600:{page:['Sydneyoperahouse_at_night-scaled.jpg'],opts:['Австралия','Новая Зеландия','Япония','Испания'],a:'Австралия',h:'Здание стоит на берегу океана в стране Южного полушария',exp:'Театр на воде строили 14 лет и открыли в 1973 году. Его «паруса» покрыты более чем миллионом белых плиток.'},
-  800:{page:['d3m7FyxfBtcZqoBISQVl.webp'],opts:['Индия','Пакистан','Турция','Иран'],a:'Индия',h:'Белоснежный мавзолей построил император в память о жене',exp:'Шах Джахан построил Тадж-Махал в память о жене Мумтаз-Махал. Белый мрамор меняет оттенок за день: розовый на рассвете, золотой на закате.'},
-  1000:{page:['ecc21eb867cb0e51f4bf2fb6312bf5952c3aea62.jpg'],opts:['Иордания','Египет','Марокко','Мексика'],a:'Иордания',h:'Древний город вырезан прямо в скалах среди пустыни',exp:'Древний город Петру вырезали прямо в розовых скалах. Европа снова узнала о нём только в 1812 году, хотя город существовал две тысячи лет назад.'}}},
+ {name:'ЭМОДЗИ-ЗАГАДКИ',emoji:true,ico:'🎭',ask:'Что спряталось в эмодзи?',q:{
+  200:{e:'🦷🦷🦷🪥',opts:['Зубная щётка','Расчёска','Швабра','Кисть для рисования'],a:'Зубная щётка',h:'Первые три знака растут во рту',exp:'Ребус читается так: зубы плюс щётка — это зубная щётка, лучший друг по утрам и вечерам.'},
+  400:{e:'🧊➕🥤➕🍋',opts:['Горячий чай','Лимонад','Какао','Куриный суп'],a:'Лимонад',h:'Холодный, с пузырьками и цитрусом',exp:'Лёд, стакан и лимон — классический лимонад, который пьют холодным и с трубочкой.'},
+  600:{e:'🥚➕🍳➕🔥',opts:['Яичница','Варенье','Каша','Пельмени'],a:'Яичница',h:'Начинается с того, что разбивают',exp:'Яйцо на сковороде с огнём — яичница. Быстрый завтрак всего за пару минут.'},
+  800:{e:'🪟➕💧➕🧽',opts:['Мытьё окон','Стирка белья','Мытьё посуды','Уборка снега'],a:'Мытьё окон',h:'Для этого нужна стремянка и чистые тряпки',exp:'Окно, вода и губка — весеннее мытьё окон, чтобы в дом заглянуло солнышко.'},
+  1000:{e:'🕰️➕🔔➕🏃➕🎒➕🚌',opts:['Опоздал в школу','Прогулка в парке','Утренняя пробежка','Поездка на дачу'],a:'Опоздал в школу',h:'Будильник прозвенел, а автобус уже уехал...',exp:'Часы, звонок, бег, рюкзак и автобус — история каждого ученика: опоздал в школу!'}}},
+ {name:'ЭМОДЗИ-ПУТЕШЕСТВИЯ',emoji:true,ico:'✈️',ask:'В какую страну я поехал?',q:{
+  200:{e:'🗼➕🥐➕🍷',opts:['Франция','Италия','Испания','Германия'],a:'Франция',h:'Столица этой страны — город влюблённых',exp:'Башня, круассан и вино — Франция! Эйфелева башня видна из любой точки Парижа, а круассан здесь едят на завтрак.'},
+  400:{e:'🗽➕🍔➕🏀',opts:['США','Великобритания','Канада','Мексика'],a:'США',h:'Страна, где снимают самые известные кино',exp:'Статуя Свободы, бургер и баскетбол — США! Статуя стоит в Нью-Йорке и была подарком от Франции.'},
+  600:{e:'🦘➕🏄➕🪃',opts:['Австралия','ЮАР','Аргентина','Индонезия'],a:'Австралия',h:'Животное с первого знака живёт только там',exp:'Кенгуру, сёрфинг и бумеранг — Австралия! Кенгуру не водятся нигде больше в дикой природе.'},
+  800:{e:'🌸➕🍣➕🗻',opts:['Япония','Китай','Корея','Таиланд'],a:'Япония',h:'Страна цветущей сакуры и самураев',exp:'Цветы сакуры, суши и гора Фудзи — Япония! Фудзи — священная гора высотой почти 3800 метров.'},
+  1000:{e:'🧀➕🎺➕🏔️',opts:['Швейцария','Австрия','Франция','Германия'],a:'Швейцария',h:'Там делают самые знаменитые часы и сыр с дырками',exp:'Сыр, горный рожок и Альпы — Швейцария! А ещё здесь делают легендарные часы и шоколад.'}}},
  {name:'ЧТО ИЗМЕНИЛОСЬ?',diff:true,ico:'🖼️',q:{
   200:{title:'ПРАЗДНИЧНЫЙ СТОЛ',
    pos:[[50,30,64],[20,62,44],[80,64,44],[50,78,40],[12,35,40],[85,30,40],[38,45,36],[70,42,36]],
@@ -386,20 +383,6 @@ var CATS=[
   800:{t:'У кого шапка без головы?',a:'У гриба',h:'Он растёт в лесу и носит шляпку'},
   1000:{t:'Что станет больше, если перевернуть вверх ногами?',a:'Число 6',h:'Однозначное число, при перевороте — соседняя девятка'}}},
 ];
-/* фото из репозитория: имена файлов заданы в вопросах */
-function loadWikiImg(name,elId){
- var el=$(elId);if(!el)return;
- el.classList.remove('hidden');
- var src=Array.isArray(name)?name[0]:String(name);
- var img=document.createElement('img');
- img.src=encodeURI(src);
- img.alt='Фото';
- img.onerror=function(){
-  el.innerHTML='<div class="imgfallback">📷</div><p style="font-weight:800;color:#b8c0e8;margin:6px">Фото не загрузилось — но вопрос в силе!</p>';
- };
- el.innerHTML='';
- el.appendChild(img);
-}
 function diffCounts(D){
  var res=[];
  for(var i=0;i<D.left.length;i++){if(D.left[i]!==D.right[i])res.push(i)}
@@ -566,12 +549,13 @@ function renderAnswer(r){
  $('an-big').textContent=ok?'✓ ВЕРНО!':(r.lastVerdict||'✗ НЕВЕРНО');
  $('an-who').textContent=r.verdictWho?('Отвечал: '+r.verdictWho):'';
  var wrap=$('an-answrap');
- var anImg=$('an-img'),anOpts=$('an-opts'),anDiff=$('an-diff');
- anImg.classList.add('hidden');anImg.innerHTML='';
+ var anEmo=$('an-emo'),anOpts=$('an-opts'),anDiff=$('an-diff');
+ anEmo.classList.add('hidden');anEmo.innerHTML='';
  anOpts.innerHTML='';
  anDiff.innerHTML='';
- if(r.curQ&&(r.curQ.type==='obj'||r.curQ.type==='country')){
-  loadWikiImg(r.curQ.pages||r.curQ.page,'an-img');
+ if(r.curQ&&r.curQ.type==='emoji'){
+  anEmo.classList.remove('hidden');
+  anEmo.textContent=r.curQ.text;
   anOpts.innerHTML=(r.curQ.opts||[]).map(function(o,i){
    var cls=o===r.curAnswer?' right':'';
    if(!ok&&i===r.curChoice)cls=' wrong';
@@ -608,7 +592,7 @@ function renderBoard(r){
  var rows=CATS.map(function(c,ci){
   var cells=VALS.map(function(v){
    var used=r.board&&r.board[ci]&&r.board[ci][String(v)];
-   var cls=used?' used':(c.auction?' auc':(c.obj?' obj':(c.diff?' dif':'')));
+   var cls=used?' used':(c.auction?' auc':(c.emoji?' obj':(c.diff?' dif':'')));
    if(!my)cls+=' locked';
    return '<div class="qval'+cls+'" onclick="pick('+ci+','+v+')">'+(used?'—':v)+'</div>';
   }).join('');
@@ -671,7 +655,7 @@ function renderAuction(r){
  var top=sorted[0];
  $('au-bids').innerHTML=sorted.map(function(b){
   var nm=pname(r,b.id)||'?';
-  return '<div class="bidchip'+(top&&b.id===top.id?' top':'')+'">'+esc(nm)+': <span style="font:20px \'Lilita One\'">'+b.v+'</span></div>';
+  return '<div class="bidchip'+(top&&b.id===top.id?' top':'')+'">'+esc(nm)+': <span style="font-size:20px">'+b.v+'</span></div>';
  }).join('')||'<p style="color:#8a94c8">Ставок пока нет</p>';
  if(IS_HOST&&!IS_TV){
   $('au-player-ctrl').classList.add('hidden');
@@ -720,29 +704,28 @@ async function startAuction(){
 function renderQuestion(r){
  var q=r.curQ;
  var isAuction=q.type==='auction';
- var isObj=q.type==='obj';
- var isCountry=q.type==='country';
+ var isEmoji=q.type==='emoji';
  var isDiff=q.type==='diff';
- var isPhoto=isObj||isCountry;
  var cat=CATS[q.ci]||{};
  var D=isDiff?CATS[q.ci].q[q.val]:null;
  var qdef=(CATS[q.ci]&&CATS[q.ci].q&&CATS[q.ci].q[q.val])||{};
  var realHint=qdef.h||q.hint||'';
  $('qs-banner').textContent=(cat.ico||'❄')+' '+(cat.name||'')+' • '+q.val;
- $('qs-tag').textContent=q.val+' БАЛЛОВ'+(isAuction?' • ПОБЕДИТЕЛЬ АУКЦИОНА ИГРАЕТ':(isObj?' • УГАДАЙ ПРЕДМЕТ':(isCountry?' • В КАКОЙ СТРАНЕ ЭТО?':'')));
- $('qs-text').textContent=isCountry?'В какой стране сделано это фото?':(isObj?'Посмотри на предмет: для чего он нужен?':(q.text||(isDiff?('Найди отличия — их '+diffCounts(D).length+'!'):'')));
- var imgBox=$('qs-img'),optBox=$('qs-opts'),diffBox=$('qs-diff');
+ $('qs-tag').textContent=q.val+' БАЛЛОВ'+(isAuction?' • ПОБЕДИТЕЛЬ АУКЦИОНА ИГРАЕТ':(isEmoji?' • '+((cat.ask||'').toUpperCase()):''));
+ $('qs-text').textContent=isEmoji?(cat.ask||'Что спряталось в эмодзи?'):(q.text||(isDiff?('Найди отличия — их '+diffCounts(D).length+'!'):''));
+ var emoBox=$('qs-emo'),optBox=$('qs-opts'),diffBox=$('qs-diff');
  optBox.innerHTML='';
  diffBox.innerHTML='';
- if(isPhoto){
-  loadWikiImg(q.pages||q.page,'qs-img');
+ if(isEmoji){
+  emoBox.classList.remove('hidden');
+  emoBox.textContent=q.text;
  }else{
-  imgBox.classList.add('hidden');imgBox.innerHTML='';
+  emoBox.classList.add('hidden');emoBox.innerHTML='';
  }
  if(isDiff){
   diffBox.innerHTML=diffPanelsHTML(D,false);
  }
- var showOpts=isPhoto&&r.buzzed&&r.open;
+ var showOpts=isEmoji&&r.buzzed&&r.open;
  if(showOpts){
   optBox.innerHTML=(q.opts||[]).map(function(o,i){
    var mine=r.buzzed===UID;
@@ -752,7 +735,7 @@ function renderQuestion(r){
  var isHostReal=IS_HOST&&!IS_TV;
  if(isHostReal){
   $('qs-ans').classList.remove('hidden');
-  $('qs-ans').textContent=isAuction?'Слушай ответчика! Время вышло — оцени: ВЕРНО или НЕВЕРНО':(isPhoto?(r.buzzed?'Выбирает '+(pname(r,r.buzzed)||'?')+' — жди!':'Ответ узнает через 20 секунд!'):(isDiff?'Ответчик называет отличия вслух. Оцени: ВЕРНО или НЕВЕРНО!':'Ответ: '+(q.answer||'')));
+  $('qs-ans').textContent=isAuction?'Слушай ответчика! Время вышло — оцени: ВЕРНО или НЕВЕРНО':(isEmoji?(r.buzzed?'Выбирает '+(pname(r,r.buzzed)||'?')+' — жди!':'Ответ узнает через 20 секунд!'):(isDiff?'Ответчик называет отличия вслух. Оцени: ВЕРНО или НЕВЕРНО!':'Ответ: '+(q.answer||'')));
   $('qs-host-ctrl').classList.remove('hidden');
  }else{
   $('qs-ans').classList.add('hidden');
@@ -761,10 +744,17 @@ function renderQuestion(r){
  if(!isHostReal&&!isAuction){
   $('qs-player-ctrl').classList.remove('hidden');
   var mine=r.buzzed===UID;
-  $('qs-player-ctrl').innerHTML='<button id="buzzer" onclick="pressBuzzer()"'+((r.buzzed||!r.open)?' disabled':'')+'>ЗАНЯТЬ!</button>'+(mine?'<p style="font-weight:900;color:#7dff9a">Ты первый! '+(isPhoto?'Выбирай вариант!':'Отвечай вслух!')+'</p>':'');
+  $('qs-player-ctrl').innerHTML='<button id="buzzer" onclick="pressBuzzer()"'+((r.buzzed||!r.open)?' disabled':'')+'>ЗАНЯТЬ!</button>'+(mine?'<p style="font-weight:900;color:#7dff9a">Ты первый! '+(isEmoji?'Выбирай вариант!':'Отвечай вслух!')+'</p>':'');
  }else{
   $('qs-player-ctrl').classList.add('hidden');
   $('qs-player-ctrl').innerHTML='';
+ }
+ /* ПОДСКАЗКА: показывается только после нажатия ведущим */
+ if(realHint&&r.hintShown){
+  $('qs-hint').classList.remove('hidden');
+  $('qs-hint').textContent='💡 '+realHint;
+ }else{
+  $('qs-hint').classList.add('hidden');
  }
  if(IS_TV){
   if(r.buzzed){
@@ -802,7 +792,7 @@ function renderQuestion(r){
    T.classList.toggle('danger',left2<=5);
    T.classList.toggle('slow',left2>0&&left2<=3);
    if(left2>0&&left2<=3&&alarmFor!=='open-'+rr.openAt){alarmFor='open-'+rr.openAt;sndAlarm()}
-   S.textContent=left2>0?(isObj?'Смотри на фото! Жми кнопку, если догадался! Осталось '+left2+' сек':(isCountry?'Смотри на фото! Жми кнопку, если знаешь страну! Осталось '+left2+' сек':(isDiff?'Ищите отличия! Жми кнопку, когда нашёл! Осталось '+left2+' сек':'Жми кнопку, если знаешь! Осталось '+left2+' сек'))):(isPhoto?'Время вышло — узнаем ответ!':(isDiff?'Время вышло — покажем отличия!':'Время вышло — подсказка у всех!'));
+   S.textContent=left2>0?(isEmoji?'Смотри на эмодзи! Жми кнопку, если догадался! Осталось '+left2+' сек':(isDiff?'Ищите отличия! Жми кнопку, когда нашёл! Осталось '+left2+' сек':'Жми кнопку, если знаешь! Осталось '+left2+' сек')):(isEmoji?'Время вышло — узнаем ответ!':(isDiff?'Время вышло — покажем отличия!':'Время вышло — подсказка у всех!'));
   }else{
    var left3=Math.max(0,Math.ceil(((rr.answerUntil||0)-Date.now())/1000));
    T.textContent=left3;
@@ -810,7 +800,7 @@ function renderQuestion(r){
    T.classList.toggle('slow',left3<=3);
    if(left3<=3&&alarmFor!==rr.answerUntil){alarmFor=rr.answerUntil;sndAlarm()}
    var who2=pname(rr,rr.buzzed)||'';
-   S.textContent=isPhoto?(left3>0?who2+' выбирает вариант! Осталось '+left3+' сек':(rr.curAnswer?'':'⏰ Время вышло!')):(isDiff?(left3>0?who2+' называет отличия! Осталось '+left3+' сек':'⏰ Время вышло — минус баллы!'):(left3>0?'Отвечает '+who2+'. Слушай! Осталось '+left3+' сек — не успеет, минус баллы!':'⏰ Время вышло — минус баллы!'));
+   S.textContent=isEmoji?(left3>0?who2+' выбирает вариант! Осталось '+left3+' сек':(rr.curAnswer?'':'⏰ Время вышло!')):(isDiff?(left3>0?who2+' называет отличия! Осталось '+left3+' сек':'⏰ Время вышло — минус баллы!'):(left3>0?'Отвечает '+who2+'. Слушай! Осталось '+left3+' сек — не успеет, минус баллы!':'⏰ Время вышло — минус баллы!'));
   }
  },250);
 }
@@ -821,12 +811,10 @@ async function pick(ci,val){
  if(r.state!=='board'||(r.board&&r.board[ci]&&r.board[ci][String(val)]))return;
  if(!canPick(r)){toast('Сейчас выбирает не ты — жди!');return}
  var c=CATS[ci].q[val];
- var isAuction=!!c.auction,isObj=!!c.obj,isCountry=!!c.country&&!c.obj,isDiff=!!c.diff;
+ var isAuction=!!c.auction,isEmoji=!!CATS[ci].emoji,isDiff=!!CATS[ci].diff;
  var curQ;
- if(isObj){
-  curQ={ci:ci,val:val,type:'obj',text:'',pages:c.page,opts:c.opts,answer:c.a||'',hint:c.h||'',exp:c.exp||''};
- }else if(isCountry){
-  curQ={ci:ci,val:val,type:'country',text:'',pages:c.page,opts:c.opts,answer:c.a||'',hint:c.h||'',exp:c.exp||''};
+ if(isEmoji){
+  curQ={ci:ci,val:val,type:'emoji',text:c.e,opts:c.opts,answer:c.a||'',hint:c.h||'',exp:c.exp||''};
  }else if(isDiff){
   curQ={ci:ci,val:val,type:'diff',text:'',answer:'',hint:''};
  }else{
@@ -846,7 +834,7 @@ function pressBuzzer(){
  ref.child('buzzed').transaction(function(cur){
   if(!curRoom||curRoom.state!=='question')return;
   var t=curRoom.curQ&&curRoom.curQ.type;
-  if(t==='auction'||t==='obj'||t==='country')return;
+  if(t==='auction')return;
   if(!curRoom.open||cur)return;
   return UID;
  },function(err,committed){
@@ -861,8 +849,7 @@ function pressBuzzer(){
 async function answerObj(i){
  if(!ROOM||!curRoom||curRoom.state!=='question')return;
  var r=curRoom;
- var t=r.curQ&&r.curQ.type;
- if(r.buzzed!==UID||(t!=='obj'&&t!=='country')||r.curAnswer)return;
+ if(r.buzzed!==UID||!r.curQ||r.curQ.type!=='emoji'||r.curAnswer)return;
  var q=r.curQ;
  var ok=q.opts[i]===q.answer;
  await finishJudge(ok,r.buzzed,q.val,{curAnswer:q.answer,curExp:q.exp||'',curChoice:i});
@@ -946,14 +933,14 @@ setInterval(function(){
  if(r.state==='question'&&t==='normal'&&!r.open&&Date.now()>=(r.lockUntil||0)){
   ref.update({open:true,openAt:Date.now()}).catch(function(){});
  }
- if(r.state==='question'&&(t==='normal'||t==='obj'||t==='country'||t==='diff')&&!r.buzzed&&r.open&&!r.hintShown&&Date.now()>=(r.openAt||0)+20000){
-  if(t==='obj'||t==='country'||t==='diff'){
+ if(r.state==='question'&&(t==='normal'||t==='emoji'||t==='diff')&&!r.buzzed&&r.open&&!r.hintShown&&Date.now()>=(r.openAt||0)+20000){
+  if(t==='emoji'||t==='diff'){
    ref.update(cleanPatch({state:'answer',curAnswer:r.curQ.answer||'',curExp:r.curQ.exp||'',curChoice:-1,lastVerdict:'НИКТО НЕ ОТВЕТИЛ',verdictOk:false,verdictWho:'',verdictAt:Date.now(),answerShowUntil:Date.now()+4500,open:false,hintShown:false})).catch(function(){});
   }else{
    ref.update({hintShown:true}).catch(function(){});
   }
  }
- if(IS_HOST&&!IS_TV&&r.state==='question'&&(t==='normal'||t==='obj'||t==='country'||t==='diff')&&r.buzzed&&r.answerUntil>0&&Date.now()>=(r.answerUntil||0)){
+ if(IS_HOST&&!IS_TV&&r.state==='question'&&(t==='normal'||t==='emoji'||t==='diff')&&r.buzzed&&r.answerUntil>0&&Date.now()>=(r.answerUntil||0)){
   var who=r.buzzed,val=r.curQ.val,name=pname(r,who);
   ref.child('players/'+who).transaction(function(p){
    if(!p)return p;
