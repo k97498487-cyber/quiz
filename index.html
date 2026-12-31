@@ -223,6 +223,7 @@ textarea{width:100%;resize:vertical}
 <div id="s-auction" class="card center hidden">
  <div class="tag" id="au-tag"></div>
  <div class="qbig" id="au-text"></div>
+ <div id="au-img" class="imgbox hidden"></div>
  <p id="au-hint" style="color:#b8c0e8"></p>
  <div id="au-bids" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0"></div>
  <div id="au-player-ctrl" class="hidden" style="margin-top:8px">
@@ -361,7 +362,6 @@ function totalQs(){var n=0;CATS.forEach(function(c){n+=(c.qs||[]).length});retur
 function qByV(c,v){for(var i=0;i<(c.qs||[]).length;i++)if((c.qs[i].v|0)===v)return c.qs[i];return null}
 /* все фото вопроса: новые в imgs, старые одиночные — в img */
 function imgsOf(q){return (q.imgs&&q.imgs.length)?q.imgs:(q.img?[q.img]:[])}
-/* чистые варианты вопроса (без пустых) */
 function optsOf(q){return (q.opts||[]).map(function(x){return String(x||'').trim()}).filter(function(x){return x})}
 function diffCounts(D){var res=[];for(var i=0;i<D.left.length;i++){if(D.left[i]!==D.right[i])res.push(i)}return res}
 function diffPanelsHTML(D,withRings){
@@ -411,7 +411,6 @@ function renderAdmin(){
  $('ad-list').innerHTML=h||'<p style="color:#8a94c8">Пока ни одной темы. Нажми «НОВАЯ ТЕМА»</p>';
  $('ad-edit').innerHTML='';
 }
-/* редактор вариантов: сколько угодно полей, кнопки добавить/убрать */
 function optRows(qi,opts,placeholder){
  var arr=(opts&&opts.length)?opts:['',''];
  var h='<div id="aq'+qi+'-opts">';
@@ -441,14 +440,22 @@ function collectOpts(qi){
  Array.prototype.forEach.call(box.getElementsByClassName('optinput'),function(inp){res.push(inp.value.trim())});
  return res.filter(function(x){return x});
 }
+/* блок фото — одинаковый для всех типов вопросов */
+function photoBlock(i,qi,q){
+ var imgs=imgsOf(q);
+ var h='<label>Фото (можно несколько — игроки увидят все подряд)</label><div style="display:flex;gap:6px;flex-wrap:wrap">';
+ imgs.forEach(function(im,k){h+='<div class="imgthumb"><img class="imgprev" src="'+im+'"><button class="btn-r btn-sm" onclick="delPhoto('+i+','+qi+','+k+')">✕ убрать</button></div>'});
+ h+='</div><div style="margin-top:4px"><button class="btn-p btn-sm" onclick="pickPhoto('+i+','+qi+')">📷 ДОБАВИТЬ ФОТО</button></div>';
+ return h;
+}
 function editCat(i){
  EDITING=i;
  var c=ACATS[i];
  var h='<div class="acat"><h2>'+(c.ico||'❄')+' '+esc(c.name)+'</h2>'+
   '<div class="adm-grid"><div><label>Название темы</label><input id="ac-name" value="'+esc(c.name)+'"></div>'+
   '<div><label>Эмодзи-иконка</label><input id="ac-ico" value="'+esc(c.ico||'')+'"></div>'+
-  '<div><label>Тип вопросов</label><select id="ac-type">'+['normal','auction','emoji','photo','diff'].map(function(t){return '<option value="'+t+'"'+(c.type===t?' selected':'')+'>'+({normal:'Текстовые вопросы',auction:'Аукцион',emoji:'Эмодзи-ребусы',photo:'Фото-вопросы',diff:'Найди отличия (сцены встроены)'})[t]+'</option>'}).join('')+'</select></div>'+
-  '<div><label>Вопрос-подводка (для эмодзи/фото)</label><input id="ac-ask" value="'+esc(c.ask||'')+'" placeholder="Например: В какую страну я поехал?"></div></div>'+
+  '<div><label>Тип вопросов</label><select id="ac-type">'+['normal','auction','emoji','photo','diff'].map(function(t){return '<option value="'+t+'"'+(c.type===t?' selected':'')+'>'+({normal:'Текстовые вопросы',auction:'Аукцион',emoji:'Эмодзи-ребусы',photo:'Фото-вопросы',diff:'Найди отличия'})[t]+'</option>'}).join('')+'</select></div>'+
+  '<div><label>Вопрос-подводка</label><input id="ac-ask" value="'+esc(c.ask||'')+'" placeholder="Например: В какую страну я поехал?"></div></div>'+
   '<h3 style="margin:10px 0 4px">Вопросы</h3>';
  (c.qs||[]).forEach(function(q,qi){
   h+='<div class="aq" id="aq'+qi+'"><div class="adm-grid"><div><label>Баллы</label><input id="aq'+qi+'-v" type="number" value="'+(q.v||100)+'" style="width:110px"></div></div>';
@@ -460,18 +467,18 @@ function editCat(i){
   else if(c.type==='auction'){h+='<label>Задание</label><textarea id="aq'+qi+'-t" rows="2">'+esc(q.t||'')+'</textarea>'}
   else if(c.type==='emoji'){
    h+='<label>Строка эмодзи (скопируй из клавиатуры)</label><input id="aq'+qi+'-e" value="'+esc(q.e||'')+'">';
-   h+='<label>Варианты ответа (можно 3, 5, сколько хочешь)</label>'+optRows(qi,optsOf(q));
+   h+='<label>Варианты ответа (сколько хочешь)</label>'+optRows(qi,optsOf(q));
    h+='<div class="adm-grid"><div><label>Правильный ответ (точно как в одном из вариантов)</label><input id="aq'+qi+'-a" value="'+esc(q.a||'')+'"></div><div><label>Подсказка</label><input id="aq'+qi+'-h" value="'+esc(q.h||'')+'"></div></div><label>Интересный факт после ответа</label><textarea id="aq'+qi+'-x" rows="2">'+esc(q.exp||'')+'</textarea>';
   }
   else if(c.type==='photo'){
-   var imgs=imgsOf(q);
-   h+='<label>Варианты ответа (можно 3, 5, сколько хочешь)</label>'+optRows(qi,optsOf(q));
+   h+='<label>Варианты ответа (сколько хочешь)</label>'+optRows(qi,optsOf(q));
    h+='<div class="adm-grid"><div><label>Правильный ответ</label><input id="aq'+qi+'-a" value="'+esc(q.a||'')+'"></div><div><label>Подсказка</label><input id="aq'+qi+'-h" value="'+esc(q.h||'')+'"></div></div><label>Интересный факт</label><textarea id="aq'+qi+'-x" rows="2">'+esc(q.exp||'')+'</textarea>';
-   h+='<label>Фото (можно несколько — игроки увидят все подряд)</label><div style="display:flex;gap:6px;flex-wrap:wrap">';
-   imgs.forEach(function(im,k){h+='<div class="imgthumb"><img class="imgprev" src="'+im+'"><button class="btn-r btn-sm" onclick="delPhoto('+i+','+qi+','+k+')">✕ убрать</button></div>'});
-   h+='</div><div style="margin-top:4px"><button class="btn-p btn-sm" onclick="pickPhoto('+i+','+qi+')">📷 ДОБАВИТЬ ФОТО</button></div>';
   }
-  else{h+='<label>Название сцены</label><input id="aq'+qi+'-tt" value="'+esc(q.title||'')+'"><p style="color:#8a94c8;font-size:12px">Сцены отличий встроены в игру (эмодзи-картинки), редактируются только названия.</p>'}
+  else{
+   h+='<label>Название сцены</label><input id="aq'+qi+'-tt" value="'+esc(q.title||'')+'"><p style="color:#8a94c8;font-size:12px">Сцены отличий встроены в игру (эмодзи-картинки), редактируются только названия.</p>';
+  }
+  /* фото теперь у КАЖДОГО типа вопроса */
+  h+='<div style="margin-top:8px;border-top:1px dashed #3d4f9a;padding-top:6px">'+photoBlock(i,qi,q)+'</div>';
   h+='<div style="margin-top:6px"><button class="btn-r btn-sm" onclick="delQ('+i+','+qi+')">🗑 Удалить вопрос</button></div></div>';
  });
  h+='<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn-g" onclick="saveCat('+i+')">💾 СОХРАНИТЬ ТЕМУ</button><button class="btn-dark btn-sm" onclick="addQ('+i+')">➕ ДОБАВИТЬ ВОПРОС</button><button class="btn-dark btn-sm" onclick="renderAdmin()">ОТМЕНА</button></div></div>';
@@ -495,12 +502,12 @@ function delCat(i){if(confirm('Удалить тему «'+ACATS[i].name+'»?'))
 function addQ(i){
  var c=ACATS[i],v=prompt('Баллы нового вопроса (например 300):','300');
  if(!v)return;v=parseInt(v,10);if(!v||v<=0){toast('Число больше 0');return}
- var q={v:v};
- if(c.type==='normal')q={v:v,t:'',a:'',h:''};
- else if(c.type==='auction')q={v:v,t:''};
- else if(c.type==='emoji')q={v:v,e:'',opts:['',''],a:'',h:'',exp:''};
+ var q={v:v,imgs:[]};
+ if(c.type==='normal')q={v:v,t:'',a:'',h:'',imgs:[]};
+ else if(c.type==='auction')q={v:v,t:'',imgs:[]};
+ else if(c.type==='emoji')q={v:v,e:'',opts:['',''],a:'',h:'',exp:'',imgs:[]};
  else if(c.type==='photo')q={v:v,opts:['',''],imgs:[],a:'',h:'',exp:''};
- else q={v:v,title:'НОВАЯ СЦЕНА',pos:[[50,30,64],[20,62,44],[80,64,44]],left:['⭐','🎁','🔔'],right:['⭐','🍬',null]};
+ else q={v:v,title:'НОВАЯ СЦЕНА',pos:[[50,30,64],[20,62,44],[80,64,44]],left:['⭐','🎁','🔔'],right:['⭐','🍬',null],imgs:[]};
  c.qs.push(q);
  c.qs.sort(function(a,b){return a.v-b.v});
  saveAll();editCat(i);
@@ -553,11 +560,11 @@ function saveCat(i){
  var nq=[];
  (c.qs||[]).forEach(function(q,qi){
   var v=parseInt($('aq'+qi+'-v').value,10)||q.v||100;
-  var n={v:v};
+  var n={v:v,imgs:imgsOf(q).slice()};
   if(c.type==='normal'){n.t=$('aq'+qi+'-t').value;n.opts=collectOpts(qi);n.a=$('aq'+qi+'-a').value;n.h=$('aq'+qi+'-h').value}
   else if(c.type==='auction'){n.t=$('aq'+qi+'-t').value}
   else if(c.type==='emoji'){n.e=$('aq'+qi+'-e').value;n.opts=collectOpts(qi);n.a=$('aq'+qi+'-a').value;n.h=$('aq'+qi+'-h').value;n.exp=$('aq'+qi+'-x').value}
-  else if(c.type==='photo'){n.opts=collectOpts(qi);n.imgs=(q.imgs||[]).slice();n.a=$('aq'+qi+'-a').value;n.h=$('aq'+qi+'-h').value;n.exp=$('aq'+qi+'-x').value}
+  else if(c.type==='photo'){n.opts=collectOpts(qi);n.a=$('aq'+qi+'-a').value;n.h=$('aq'+qi+'-h').value;n.exp=$('aq'+qi+'-x').value}
   else{n.title=$('aq'+qi+'-tt').value;n.pos=q.pos;n.left=q.left;n.right=q.right}
   nq.push(n);
  });
@@ -662,7 +669,7 @@ function renderAnswer(r){
  anEmo.classList.add('hidden');anEmo.innerHTML='';anImg.classList.add('hidden');anImg.innerHTML='';anOpts.innerHTML='';anDiff.innerHTML='';
  var q=r.curQ||{};
  if(q.type==='emoji'&&q.e){anEmo.classList.remove('hidden');anEmo.textContent=q.e}
- if(q.type==='photo'){var ims=imgsOf(q);if(ims.length){anImg.classList.remove('hidden');anImg.innerHTML=galleryHTML(ims)}}
+ if(q.imgs&&q.imgs.length){anImg.classList.remove('hidden');anImg.innerHTML=galleryHTML(q.imgs)}
  if(q.opts&&q.opts.length&&(q.type==='emoji'||q.type==='photo'||q.type==='normal')){
   anOpts.innerHTML=q.opts.map(function(o,i){var cls=o===r.curAnswer?' right':'';if(!ok&&i===r.curChoice)cls=' wrong';return '<button class="optbtn'+cls+'" disabled>'+esc(o)+'</button>'}).join('');
  }
@@ -723,6 +730,9 @@ function renderAuction(r){
  var q=r.curQ;
  $('au-tag').textContent='🔨 АУКЦИОН • РОЗЫГРЫШ НА '+q.v+' БАЛЛОВ';
  $('au-text').textContent=q.text;
+ var auImg=$('au-img');
+ if(q.imgs&&q.imgs.length){auImg.classList.remove('hidden');auImg.innerHTML=galleryHTML(q.imgs)}
+ else{auImg.classList.add('hidden');auImg.innerHTML=''}
  var bids=r.bids||{},ps=realPlayers(r);
  var allDone=ps.length>0&&ps.every(function(p){return bids[p.id]&&bids[p.id].done});
  var sorted=Object.keys(bids).map(function(id){var b=bids[id];return {id:id,v:b.v,done:b.done,t:b.t}}).sort(function(a,b){return b.v-a.v||(a.t||0)-(b.t||0)});
@@ -763,7 +773,8 @@ function renderQuestion(r){
  var emoBox=$('qs-emo'),imgBox=$('qs-img'),optBox=$('qs-opts'),diffBox=$('qs-diff');
  optBox.innerHTML='';diffBox.innerHTML='';
  if(isEmoji&&q.e){emoBox.classList.remove('hidden');emoBox.textContent=q.e}else{emoBox.classList.add('hidden');emoBox.innerHTML=''}
- if(isPhoto){var ims=imgsOf(q);if(ims.length){imgBox.classList.remove('hidden');imgBox.innerHTML=galleryHTML(ims)}else{imgBox.classList.add('hidden');imgBox.innerHTML=''}}
+ /* фото показываются у ЛЮБОГО типа, если загружены */
+ if(q.imgs&&q.imgs.length){imgBox.classList.remove('hidden');imgBox.innerHTML=galleryHTML(q.imgs)}
  else{imgBox.classList.add('hidden');imgBox.innerHTML=''}
  if(isDiff&&D)diffBox.innerHTML=diffPanelsHTML(D,false);
  var showOpts=hasOpts&&r.buzzed&&r.open;
@@ -831,15 +842,16 @@ async function pick(ci,v){
  var c=CATS[ci];if(!c){toast('Такой темы больше нет — обнови страницу');return}
  var q=qByV(c,v);
  if(!q){toast('Вопрос не найден — обнови страницу');return}
- if(c.type==='photo'&&!imgsOf(q).length){toast('У этого вопроса нет фото — добавь в админ-панели');return}
+ var qimgs=imgsOf(q);
+ if(c.type==='photo'&&!qimgs.length){toast('У этого вопроса нет фото — добавь в админ-панели');return}
  if(c.type==='emoji'&&!q.e){toast('У этого вопроса нет эмодзи — добавь в админ-панели');return}
  var curQ;
- if(c.type==='emoji')curQ={ci:ci,v:v,type:'emoji',e:q.e,opts:optsOf(q),answer:q.a||'',hint:q.h||'',exp:q.exp||''};
- else if(c.type==='photo')curQ={ci:ci,v:v,type:'photo',imgs:imgsOf(q),opts:optsOf(q),answer:q.a||'',hint:q.h||'',exp:q.exp||''};
- else if(c.type==='diff')curQ={ci:ci,v:v,type:'diff'};
+ if(c.type==='emoji')curQ={ci:ci,v:v,type:'emoji',e:q.e,opts:optsOf(q),answer:q.a||'',hint:q.h||'',exp:q.exp||'',imgs:qimgs};
+ else if(c.type==='photo')curQ={ci:ci,v:v,type:'photo',imgs:qimgs,opts:optsOf(q),answer:q.a||'',hint:q.h||'',exp:q.exp||''};
+ else if(c.type==='diff')curQ={ci:ci,v:v,type:'diff',imgs:qimgs};
  else{
   var o=optsOf(q);
-  curQ={ci:ci,v:v,type:c.type==='auction'?'auction':'normal',text:q.t||'',opts:o.length>=2?o:[],answer:q.a||'',hint:q.h||''};
+  curQ={ci:ci,v:v,type:c.type==='auction'?'auction':'normal',text:q.t||'',opts:o.length>=2?o:[],answer:q.a||'',hint:q.h||'',imgs:qimgs};
  }
  var patch={state:'reveal',curQ:curQ,revealUntil:Date.now()+3000,open:false,lockUntil:0,answerUntil:0,openAt:0,hintShown:false,picker:'',buzzed:'',bids:null,failed:null,lastVerdict:'',verdictOk:false,verdictWho:'',verdictAt:0,curAnswer:'',curExp:'',curChoice:-1,fire:null};
  patch['board/'+ci+'/'+v]=true;
@@ -860,8 +872,6 @@ function pressBuzzer(){
   if(committed){ref.update({answerUntil:Date.now()+20000});tone(1200,.12,'sine',.2);toast('Ты первый! Отвечай — 20 секунд!')}
  });
 }
-/* Неверный ответ: минус баллы, кнопка снова свободна для остальных,
-   ошибившийся больше не отвечает, у остальных новые 20 секунд */
 async function wrongAnswer(who,val){
  var ref=db.ref('rooms/'+ROOM),r=curRoom;
  var name=pname(r,who);
@@ -900,7 +910,6 @@ async function judge(ok){
  if(!ROOM||!curRoom)return;var r=curRoom;
  if(!r.buzzed||r.state!=='question')return;
  var q=r.curQ;
- /* если у вопроса есть варианты, а отвечает не тот, кто успел нажать кнопку — считаем ошибкой, ход переходит дальше */
  if(!ok){await wrongAnswer(r.buzzed,q.v);return}
  await finishJudge(true,r.buzzed,q.v,{curAnswer:q.answer||''});
 }
