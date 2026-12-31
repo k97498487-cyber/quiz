@@ -41,7 +41,6 @@ textarea{width:100%;resize:vertical}
 .qval{background:linear-gradient(180deg,#1e3a5f,#152a47);border:2px solid #3f8fe0;border-radius:12px;display:grid;place-items:center;font-size:clamp(20px,2.8vw,38px);color:#9fe8ff;cursor:pointer;min-height:clamp(56px,9vh,84px);box-shadow:0 0 14px #2b6cb855;transition:.3s}
 .qval:hover{transform:scale(1.06)}
 .qval.used{background:#141a33;border-color:#2e3a6e;color:#3a4470;pointer-events:none}
-.qval.locked{opacity:.4;pointer-events:none}
 .qval.auc{border-color:#ffb03e;background:linear-gradient(180deg,#5f3a1e,#472a15);color:#ffd28a}
 .qval.emo{border-color:#c77dff;background:linear-gradient(180deg,#3a1e5f,#2a1547);color:#e0c8ff}
 .qval.pho{border-color:#7dff9a;background:linear-gradient(180deg,#1e4f2e,#153822);color:#c8ffd8}
@@ -103,7 +102,6 @@ textarea{width:100%;resize:vertical}
 .optbtn.right{background:linear-gradient(180deg,#7dff9a55,#2e9c4655);border-color:#5ecb63}
 .optbtn.wrong{background:linear-gradient(180deg,#ff8a9a55,#d43a5555);border-color:#ff5a6e}
 .optbtn:disabled{opacity:.75}
-/* две колонки: фото слева, варианты справа */
 .qmedia{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap;margin:8px 0;justify-content:center}
 .qmedia .imgbox{flex:1 1 44%;max-width:640px;margin:0;align-self:center}
 .qmedia .optgrid{flex:1 1 44%;max-width:640px;margin:0;align-content:start}
@@ -122,16 +120,17 @@ textarea{width:100%;resize:vertical}
 @keyframes fireFall{to{transform:translateY(115vh) rotate(540deg);opacity:.2}}
 #end-confetti{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
 .cfp{position:absolute;top:-40px;animation:fireFall linear forwards}
-/* ===== КОТ В МЕШКЕ ===== */
-#cat-ov{position:fixed;inset:0;z-index:92;background:#0a0f24f2;display:grid;place-items:center;text-align:center;overflow:hidden}
+/* ===== КОТ В МЕШКЕ: полноэкранный оверлей ===== */
+#cat-ov{position:fixed;inset:0;z-index:92;background:linear-gradient(160deg,#0d1b3a 0%,#1a0f3a 45%,#3a0f2e 100%);display:grid;place-items:center;text-align:center;overflow:hidden}
 .catbox-big{font-size:clamp(130px,34vh,300px);line-height:1;animation:catShake .3s linear infinite;filter:drop-shadow(0 0 40px #ff5a6e88)}
 @keyframes catShake{0%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}100%{transform:rotate(-6deg)}}
 .catmsg{font-size:clamp(26px,6.5vw,60px);color:var(--ice);margin-top:10px}
-.catplate{max-width:760px;margin:0 auto;border-radius:20px;padding:28px 24px;animation:rvIn .7s cubic-bezier(.2,1.4,.4,1)}
-.catplate .ci{font-size:clamp(56px,14vh,120px)}
-.catplate .cn{font-size:clamp(30px,6.5vw,64px);letter-spacing:2px}
-.catplate .cv{font-size:clamp(42px,10vw,100px)}
-.catplate .cs{margin-top:8px;color:#b8c0e8;font-size:clamp(15px,2vw,26px)}
+.catwho{font-size:clamp(16px,2.4vw,30px);color:#ffd23e;margin-top:8px}
+.catplate{max-width:820px;border-radius:24px;padding:34px 28px;animation:rvIn .7s cubic-bezier(.2,1.4,.4,1)}
+.catplate .ci{font-size:clamp(60px,15vh,130px)}
+.catplate .cn{font-size:clamp(32px,7vw,70px);letter-spacing:2px}
+.catplate .cv{font-size:clamp(30px,5vw,56px)}
+.catplate .cs{margin-top:10px;color:#b8c0e8;font-size:clamp(15px,2vw,26px)}
 .catplate.ok{background:#0f2a16;border:4px solid #5ecb63}.catplate.ok .cn,.catplate.ok .cv{color:#7dff9a;text-shadow:0 0 26px #5ecb6688}
 .catplate.snow{background:#0f1e33;border:4px solid #9fe8ff}.catplate.snow .cn,.catplate.snow .cv{color:#9fe8ff}
 .catplate.boom{background:#2a0f16;border:4px solid #ff5a6e}.catplate.boom .cn,.catplate.boom .cv{color:#ff8a9a;text-shadow:0 0 26px #ff5a6e88}
@@ -161,7 +160,6 @@ body.shaking{animation:bodyShake .35s linear infinite}
 @media(max-width:600px){.adm-grid{grid-template-columns:1fr}}
 .optline{display:flex;gap:6px;align-items:center;margin:2px 0}
 .optline input{flex:1}
-/* ставки аукциона: ведущий записывает вслух обещанное */
 .aurow{display:flex;gap:8px;align-items:center;margin:4px 0;justify-content:center}
 .aurow span{min-width:150px;text-align:right;font-size:clamp(16px,2vw,26px)}
 .aurow input{width:120px;text-align:center;font-size:clamp(16px,2vw,24px)}
@@ -196,7 +194,7 @@ body.shaking{animation:bodyShake .35s linear infinite}
    <button class="btn-dark" style="flex:1" onclick="openAdmin()">🛠 АДМИН-ПАНЕЛЬ</button>
   </div>
   <div style="margin-top:8px"><button class="btn-g" style="width:100%;font-size:clamp(16px,2vw,24px)" onclick="goFull()">⛶ ВО ВЕСЬ ЭКРАН (для телевизора)</button>
-  <p style="color:#8a94c8;font-size:13px;margin:6px 0 0">или нажми F11 на ноутбуке — картинка станет во весь экран</p></div>
+  <p style="color:#8a94c8;font-size:13px;margin:6px 0 0">или нажми F11 на ноутбуке</p></div>
  </div>
 </div>
 
@@ -676,13 +674,14 @@ function render(r){
  if(r.state==='answer'&&(r.verdictAt||0)>shownAnswer){shownAnswer=r.verdictAt;if(r.verdictOk)sndWin();else sndFail()}
  if(r.state==='board'&&r.lastVerdict&&(r.verdictAt||0)>shownVerdict){shownVerdict=r.verdictAt;toast((r.verdictOk?'✓ ':'✗ ')+r.lastVerdict+(r.verdictWho?' — '+r.verdictWho:''))}
  if(r.fire&&(r.fire.at||0)>shownFire&&(r.fire.at||0)>Date.now()-6000){shownFire=r.fire.at||0;showFire(r.fire.count||5,r.fire.name||'')}
+ /* оверлей кота показывается на ЛЮБОМ экране, пока идёт вскрытие/результат */
+ showCatOverlay(r);
  if(r.state==='lobby'){show('s-lobby');$('lob-title').textContent=r.hostId===UID?'КОМНАТА СОЗДАНА 🎄':(IS_TV?'ТЫ — ЭКРАН 📺':'ТЫ В КОМНАТЕ!');$('lob-code').textContent='КОД: '+r.code;var link=location.origin+location.pathname+'?room='+r.code;$('lob-link').textContent=link;$('lob-qr').src='https://api.qrserver.com/v1/create-qr-code/?size=160x160&data='+encodeURIComponent(link);$('lob-players').innerHTML=playerList(r).map(function(p){return '<div class="tag" style="font-size:14px">'+(p.tv?'📺 ':(p.id===r.hostId?'👑 ':'🎅 '))+esc(p.name)+'</div>'}).join('');$('lob-host-ctrl').classList.toggle('hidden',!(r.hostId===UID&&!IS_TV));return}
  if(r.state==='end'){show('s-end');renderEnd(r);return}
  if(r.state==='reveal'){show('s-reveal');renderReveal(r);return}
  if(r.state==='answer'){show('s-answer');renderAnswer(r);return}
  if(r.state==='auction'){show('s-auction');renderAuction(r);return}
  if(r.state==='board'){show('s-board');renderBoard(r);return}
- showCatOverlay(null);
  if(r.state==='question'){show('s-question');renderQuestion(r)}
 }
 function showFire(count,name){
@@ -859,7 +858,6 @@ function renderQuestion(r){
    return '<button class="optbtn"'+(mine&&!r.curAnswer?' onclick="answerObj('+i+')"':' disabled')+'>'+esc(o)+'</button>';
   }).join('');
  }
- /* фото и варианты — в две колонки, когда есть и то и другое */
  mediaBox.classList.toggle('qmedia',!!(haveImg&&showOpts));
  var isHostReal=IS_HOST&&!IS_TV;
  if(isHostReal){
@@ -947,9 +945,11 @@ async function pickCat(v){
  if(r.board&&r.board.cat&&r.board.cat[v])return;
  if(!canPick(r)){toast('Выбирает '+(r.picker?pname(r,r.picker):'ведущий')+' — скажи вслух, какой кот хочешь!');return}
  var patch={state:'reveal',curQ:{ci:-1,v:v,type:'cat'},revealUntil:Date.now()+3000,open:false,lockUntil:0,answerUntil:0,openAt:0,hintShown:false,picker:'',buzzed:'',bids:null,failed:null,lastVerdict:'',verdictOk:false,verdictWho:'',verdictAt:0,curAnswer:'',curExp:'',curChoice:-1,fire:null};
+ patch['board/cat/'+v]=true;
  patch=cleanPatch(patch);
  try{await ref.update(patch);toast('🎁 КОТ В МЕШКЕ • '+v+' — ВЫБРАНО!')}catch(e){dbStatus('✗ ОШИБКА ВЫБОРА: '+((e&&e.code)||e.message),false)}
 }
+/* первый нажавший платит цену и запускает вскрытие; клетка помечается занятой */
 async function catOpenNow(){
  var r=curRoom;if(!r||!r.curQ||r.curQ.type!=='cat')return;
  var ref=db.ref('rooms/'+ROOM),v=r.curQ.v;
@@ -957,6 +957,7 @@ async function catOpenNow(){
  upd['board/cat/'+v]=true;
  await ref.child('players/'+UID+'/score').transaction(function(x){return (x||0)-v});
  await ref.update(cleanPatch({cat:{val:v,state:'opening',claimedBy:UID,openedBy:UID,effect:'',eico:'',ename:'',ecls:'',esub:'',openingUntil:Date.now()+2000,resultUntil:0}}));
+ await ref.update(cleanPatch(upd));
  sndAlarm();
  toast('🎁 Ты вскрыл кота за '+v+'! Открываем...');
 }
@@ -982,10 +983,11 @@ async function resolveCat(){
  }else if(eff.id==='frost'){
   await ref.child('players/'+who+'/frozen').set(true);
  }
- var sub=eff.id==='catch'?('+'+val+' баллов!'):(eff.id==='boom'?('−'+val+' баллов...'):(eff.id==='santa'?'+50 баллов каждому!':(eff.id==='frost'?'Пропуск следующего вопроса!':'В коробке был снег...')));
+ var sub=eff.id==='catch'?('+'+val+' баллов! Прибавлено к счёту!'):(eff.id==='boom'?('−'+val+' баллов... Улетели в снег!'):(eff.id==='santa'?'+50 баллов КАЖДОМУ игроку!':(eff.id==='frost'?'Заморозка! Пропускает следующий вопрос!':'В коробке был снег... Совсем ничего!')));
  await ref.update(cleanPatch({cat:{val:val,state:'result',claimedBy:who,openedBy:who,effect:eff.id,eico:eff.ico,ename:eff.name,ecls:eff.cls,esub:sub,openingUntil:0,resultUntil:Date.now()+5000}}));
  toast((eff.ico||'')+' '+eff.name+' — '+sub);
 }
+/* оверлей: 2 сек тряска коробки → цветная плашка результата 5 сек */
 function showCatOverlay(r){
  var ov=$('cat-ov'),inner=$('cat-inner');
  var show=r&&r.cat&&(r.cat.state==='opening'||r.cat.state==='result');
@@ -993,7 +995,8 @@ function showCatOverlay(r){
  var cat=r.cat;
  ov.classList.remove('hidden');
  if(cat.state==='opening'){
-  inner.innerHTML='<div><div class="catbox-big">📦</div><div class="catmsg">Открываем...</div></div>';
+  var whoN0=pname(r,cat.claimedBy)||'';
+  inner.innerHTML='<div><div class="catbox-big">📦</div><div class="catmsg">Открываем...</div>'+(whoN0?'<div class="catwho">'+esc(whoN0)+' рискует за '+cat.val+' баллов!</div>':'')+'</div>';
  }else{
   var whoN=pname(r,cat.claimedBy)||'';
   inner.innerHTML='<div class="catplate '+cat.ecls+'">'+
@@ -1145,6 +1148,7 @@ setInterval(function(){
  if(!ROOM||!curRoom)return;
  var r=curRoom,ref=db.ref('rooms/'+ROOM);
  var t=r.curQ?r.curQ.type:'';
+ /* КОТ: тряска 2 сек → результат 5 сек → назад на табло, клетка уже помечена занятой */
  if(r.cat){
   var c=r.cat;
   if(c.state==='opening'&&Date.now()>=(c.openingUntil||0)){
